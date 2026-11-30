@@ -124,6 +124,18 @@ python scripts/hiv_counts.py dvsc \
 python scripts/hiv_counts.py pathogentrack \
   --microbes ~/pathogentrack_work/runs_25M/HIV_inf1_25M_rep1/microbes.tsv \
   --out results/scoring/calls_PathogenTrack_SRR6825024_25M.tsv
+
+# scPathoQuant calls
+python scripts/hiv_counts.py scpathoquant \
+  --pathogen_al_counts /home/skyemegan/spq_final_output/SRR6825024-25M_pathogen_al_counts_HIV-1_pNL4-3.csv \
+  --out results/scoring/calls_scPathoQuant_SRR6825024_25M.tsv
+# (repeat for HIV_uninf1_25M / SRR6825026)
+
+# ViralTrack calls
+python scripts/hiv_counts.py scpathoquant \
+  --expression_table /home/skyemegan/viraltrack_final_output/SRR6825024-25M-VT-expression_table.tsv \
+  --out results/scoring/calls_ViralTrack_SRR6825024_25M.tsv
+# (repeat for HIV_uninf1_25M / SRR6825026)
 ```
 ### `scripts/score_calls.py`
 
@@ -137,7 +149,7 @@ python scripts/score_calls.py --tool PathogenTrack --label 25M_rep1 \
   --truth-thresholds 1 2 5 --call-min 1 --out results/scoring/scores.tsv
 
 # call-threshold sweep -> scores_callsweep.tsv  (TEMPLATE: I could not find the command you used; replace with it)
-for tool in DVsc PathogenTrack; do for c in 1 2 3 5; do
+for tool in DVsc PathogenTrack ViralTrack scPathoQuant; do for c in 1 2 3 5; do
   python scripts/score_calls.py --tool $tool --label 25M --call-min $c \
     --truth-inf   results/scoring/truth_SRR6825024_25M.tsv \
     --truth-uninf results/scoring/truth_SRR6825026_25M.tsv \
