@@ -11,7 +11,7 @@ library(dplyr)
 library(readr)
 library(pROC)
 
-### creating confusion matricies ###
+#### creating confusion matricies ####
 # loading in files
 score_calls <- as.data.frame(read_tsv('./results/scoring/scores_callsweep.tsv'))
 
@@ -64,6 +64,7 @@ spq_cm <- cm_maker(score_calls, threshold = 1, tool = 'ScPathoQuant', cmu_value 
 dvsc_cm <- cm_maker(score_calls, threshold = 1, tool = 'DVsc', cmu_value = 1)
 vt_cm <- cm_maker(score_calls, threshold = 1, tool = 'ViralTrack', cmu_value=1)
 pt_cm <- cm_maker(score_calls, threshold = 1, tool = 'PathogenTrack',cmu_value = 1)
+
 
 #### plotting roc curves ####
 
@@ -158,3 +159,63 @@ spq_roc_curves <- roc_plotter('ScPathoQuant',ti,tu)
 dvsc_roc_curves <- roc_plotter('DVsc', ti, tu)
 pathogen_track_curves <- roc_plotter('PathogenTrack',ti,tu)
 viral_track_curves <- roc_plotter('ViralTrack',ti,tu)
+
+#### creating plots for time and space complexity ####
+times <- as.data.frame(read_tsv('./results/timing.tsv'))
+View(times)
+
+# goal -> making a graph that includes each tool and how the time increases per read subset
+read_subsets <- c('HIV_inf1_25M','HIV_uninf1_25M','HIV_inf1_5M','HIV_uninf1_5M','HIV_inf1_10M','HIV_uninf1_10M')
+tool_run <- c('dvsc_snakemake','scpathoquant_run','viraltrack_scanning','viraltrack_demux','pathogentrack_run')
+# creating a column for reads (int) to be used for plotting
+subset_runs <- times %>% filter(dataset %in% read_subsets & stage %in% tool_run) %>% mutate(reads = case_when(str_ends(dataset, "25M") ~ 25, str_ends(dataset, "10M") ~ 10, str_ends(dataset, "5M") ~ 5))
+
+# since viral track was split into two parts, summing those times and max_rss_kb together
+viraltrack_total <- subset_runs %>% filter(tool == "ViralTrack", stage %in% c("viraltrack_scanning", "viraltrack_demux")) %>%
+  group_by(dataset) %>% summarise(across(where(is.numeric) & !any_of(c("reads", "rep", "threads")),~ sum(.x, na.rm = TRUE)), reads = first(reads), tool = "ViralTrack", stage = "total", rep = first(rep), .groups = "drop")
+
+
+# creating a dataframe for plotting -> adding a helper column for infected and uninfected for linetype
+plot_df <- subset_runs %>% bind_rows(viraltrack_total) %>%
+  mutate(infection_status = case_when(str_detect(dataset, regex("uninf", ignore_case = TRUE)) ~ "Uninfected", str_detect(dataset, regex("inf", ignore_case = TRUE)) ~ "Infected")) %>% filter((tool == "ViralTrack" & stage == "total") | (tool != "ViralTrack" & stage != "total")) %>%
+distinct(tool, dataset, stage, elapsed_s, .keep_all = TRUE)
+
+
+# plotting time complexity 
+time_plot <- ggplot(plot_df, aes(x = reads, y = elapsed_s / 60, color = tool,linetype = infection_status, group = interaction(tool, infection_status))) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_x_continuous(
+    breaks = c(5, 10, 25),
+    labels = c("5M", "10M", "25M")
+  ) +
+  labs(
+    title = 'Elapsed Time by Tool',
+    x = "Number of reads (millions)",
+    y = "Elapsed time (minutes)",
+    color = "Tool",
+    linetype = "Dataset"
+  ) +
+  theme_classic()
+time_plot
+
+# plotting space complexity
+space_plot <- ggplot(
+  plot_df,
+  aes(x = reads, y = max_rss_kb / 1024^2, # making it into GB
+    color = tool,
+    linetype = infection_status,
+    group = interaction(tool, infection_status))) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_x_continuous(breaks = c(5, 10, 25), labels = c("5M", "10M", "25M")) +
+  labs(
+    title = 'Memory Complexity by Tool',
+    x = "Number of reads (millions)",
+    y = "Maximum memory usage (GB)",
+    color = "Tool",
+    linetype = "Dataset"
+  ) +
+  theme_classic()
+space_plot
+
