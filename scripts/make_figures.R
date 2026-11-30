@@ -60,7 +60,7 @@ cm_maker <- function(score_calls, threshold, tool_name, cmu_value) {
 }
 
 # making cm for each tool
-spq_cm <- cm_maker(score_calls, threshold = 1, tool = 'ScPathoQuant', cmu_value = 1)
+spq_cm <- cm_maker(score_calls, threshold = 1, tool = 'scPathoQuant', cmu_value = 1)
 dvsc_cm <- cm_maker(score_calls, threshold = 1, tool = 'DVsc', cmu_value = 1)
 vt_cm <- cm_maker(score_calls, threshold = 1, tool = 'ViralTrack', cmu_value=1)
 pt_cm <- cm_maker(score_calls, threshold = 1, tool = 'PathogenTrack',cmu_value = 1)
