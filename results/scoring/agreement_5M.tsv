@@ -1,0 +1,3 @@
+sample	tool_a	tool_b	truth_min_umis	call_min_umis	n_cells	both_pos	only_a	only_b	both_neg	agreement	jaccard	err_a	err_b	err_both
+infected	DVsc	PathogenTrack	1	1	9139	6450	23	14	2652	0.9960	0.9943	93	97	85
+uninfected	DVsc	PathogenTrack	1	1	11100	193	1	0	10906	0.9999	0.9948	54	54	54
