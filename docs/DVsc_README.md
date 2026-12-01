@@ -57,7 +57,6 @@ All listed scripts used are in `scripts/`. They require the environment shown to
 | `preprocess_umi_tools.sh` | umitools | UMI-tools whitelist + extract for infected and uninfected samples                                                                     |
 | `build_dvsc_index.sh`     | dvsc     | Splits the genome, renames HIV contig to `NC_pNL43`, builds the host index and the host+HIV index, tests HIV alignment. Ran in `tmux` |
 | `update_dvsc_anno.sh`     | any      | Makes `anno_hiv.txt` from DVsc's `anno.txt`. Appends a tab-separated row for the HIV contig `NC_pNL43` (length taken from the `.fai`) |
-| `copy_hiv_config.sh`      | any      | Writes `hiv_inf1.config`.                                                                                                             |
 | `time_wrapper.sh`         | dvsc     | Wraps a command with `/usr/bin/time -v` and appends elapsed time and peak memory to `results/timing.tsv`                              |
 |run_dvsc.sh | dvsc | One command: UMI-tools preprocessing (calls preprocess_umi_tools.sh), writes both configs, runs Snakemake with timing|
 | `export_envs.sh`          | base     | Exports the conda environments used, including `dvsc` and`umitools`, to `envs/*.yml` (--no-builds)`                                   |

@@ -1,2 +1,6 @@
-results/OLD_timing.tsv
+.Rhistory
+.vscode/
+*.Rproj
+__pycache__/
+*.pyc
 .Rproj.user

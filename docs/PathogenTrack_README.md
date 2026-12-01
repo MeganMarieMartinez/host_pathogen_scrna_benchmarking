@@ -46,6 +46,7 @@ The workflow has four steps. Steps 1 through 5 are scripts in `scripts/` and wri
 ```bash
 bash scripts/cellranger_barcodes.sh
 ```
+For the 10M and 5M slices, run it with TAG=10M or TAG=5M. The barcode files are then barcodes_<SRR>-<TAG>.tsv. Each depth needs its own barcode list, because using the 25M list for the smaller slices inflated the cell universe.
 
 This builds the Cell Ranger reference (human + HIV + EGFP), renames the FASTQs to Cell Ranger's naming (`<SRR>_S1_L001_R1_001.fastq.gz`) in `~/cellranger_work/fastq_25M/`, runs `cellranger count`, and writes one barcode per line, with the `-1` suffix removed, to `~/cellranger_work/barcodes_<SRR>-25M.tsv`. These barcode files are PathogenTrack's `--barcode` input.
 
@@ -75,13 +76,14 @@ This runs the first 1,000,000 read pairs of each sample to check that every step
 
 Ran inside `tmux`:
 ```bash
-bash scripts/run_pathogentrack.sh              # both samples, REP=1
-REP=2 bash scripts/run_pathogentrack.sh        # a second replicate for timing
+bash scripts/run_pathogentrack.sh                   # 25M, both samples, REP=1
+TAG=10M REP=1 bash scripts/run_pathogentrack.sh     # 10M slice
+TAG=5M  REP=1 bash scripts/run_pathogentrack.sh     # 5M slice
 ONLY=SRR6825024 bash scripts/run_pathogentrack.sh   # one sample only
 ```
 
 The script runs this command for each sample (inside `time_wrapper.sh`):
-
+(Shown for 25M; for other depths <TAG> replaces 25M in the project ID, barcode file and FASTQ paths.)
 ```bash
 PathogenTrack count --project_id HIV_inf1_25M_rep1 \
   --pattern CCCCCCCCCCCCCCCCNNNNNNNNNN \
@@ -97,12 +99,12 @@ PathogenTrack count --project_id HIV_inf1_25M_rep1 \
 | --- | --- | --- |
 | `--pattern` | `CCCCCCCCCCCCCCCCNNNNNNNNNN` | 10x v2: 16 bp barcode + 10 bp UMI. A v3 dataset (12 bp UMI) needs a different pattern |
 | `--thread` | 8 | Passed to fastp, STAR and Kraken2. UMI extraction and counting are single-threaded. Same thread count as Cell Ranger |
-| `--min_reads` | 10 | <!-- TODO: say what this means, from the PathogenTrack docs, and whether it is the default --> |
-| `--confidence` | 0.11 | Kraken2 confidence threshold <!-- TODO: state whether this is the default / the paper's value --> |
+| `--min_reads` | 10 | PathogenTrack's default. Minimum number of reads supporting a taxon in the Kraken2 report for the whole sample. It is not a per-cell threshold |
+| `--confidence` | 0.11 | PathogenTrack's default Kraken2 confidence threshold (Kraken2's own default is 0.0) |
 
 # Output
 
-Each run writes a folder `~/pathogentrack_work/runs_25M/<dataset>_rep<REP>/` containing:
+Each run writes a folder `~/pathogentrack_work/runs_<TAG>/<dataset>_rep<REP>/` containing:
 
 | File                                                 | Content                                                                     |
 | ---------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -111,7 +113,7 @@ Each run writes a folder `~/pathogentrack_work/runs_25M/<dataset>_rep<REP>/` con
 | `reads_barcoded.fq.gz`, `reads_barcoded_clean.fq.gz` | Reads after barcode extraction, and after fastp                             |
 | `unmapped_reads.fq`                                  | Reads that did not align to human (the Kraken2 input)                       |
 
-Example (first lines of `~/HIV_inf1_25M_rep1/microbes.tsv`): 
+Example (first lines of ~/pathogentrack_work/runs_25M/HIV_inf1_25M_rep1/microbes.tsv`): 
 
 ```
 gene    AAACCTGAGAATAGGG    AAACCTGAGACACGAC    
@@ -122,10 +124,12 @@ AAACCTGAGTACATGA    AAACCTGAGTGTTTGC
 The script prints the number of cells with at least one UMI per taxon at the end of each run. To turn `microbes.tsv` into the per-cell table used for scoring:
 
 ```bash
+D=10M   # 25M, 10M or 5M
 python scripts/hiv_counts.py pathogentrack \
-  --microbes ~/pathogentrack_work/runs_25M/HIV_inf1_25M_rep1/microbes.tsv \
-  --out results/scoring/calls_PathogenTrack_SRR6825024_25M.tsv
+  --microbes ~/pathogentrack_work/runs_${D}/HIV_inf1_${D}_rep1/microbes.tsv \
+  --out results/scoring/calls_PathogenTrack_SRR6825024_${D}.tsv
 ```
+Run it again with HIV_uninf1_${D}_rep1 and SRR6825026 for the uninfected sample.
 
 # Results
 
@@ -139,15 +143,17 @@ Run time and memory (`results/timing.tsv`, 8 threads, `rep` 1):
 | Smoke test (1M pairs, not a result)  | `smoke_HIV_uninf1_25M` | 1:56.15  | 29,849,248       |
 | Full run, 25M                        | `HIV_inf1_25M`         | 34:35.24 | 29,906,164       |
 | Full run, 25M                        | `HIV_uninf1_25M`       | 32:33.47 | 29,916,064       |
-| Full run | `HIV_uninf1_25M` | 32:33.47 | 29916064 |
-| Full run | `HIV_inf1_25M` | 34:35.24 | 29906164 |
-| Full run | `HIV_inf1_10M` | 14:11.23 | 29879680 |
-| Full run | `HIV_uninf1_10M` | 13:29.09 | 29877864 |
-| Full run | `HIV_inf1_5M` | 7:40.18 | 29855472 |
-| Full run | `HIV_uninf1_5M` | 7:44.66 | 29862668 |
+| Full run, 10M                        | `HIV_inf1_10M`         | 14:11.23 | 29,879,680       |
+| Full run, 10M                        | `HIV_uninf1_10M`       | 13:29.09 | 29,877,864       |
+| Full run, 5M                         | `HIV_inf1_5M`          | 7:40.18  | 29,855,472       |
+| Full run, 5M                         | `HIV_uninf1_5M`        | 7:44.66  | 29,862,668       |
 
-The peak memory is dominated by loading the STAR human index, which is why it is almost the same for 1M and 25M read pairs. Cell Ranger's own run time (needed for the barcode list) is not included; see `results/timing.tsv` (`cellranger_count`).
+The peak memory is dominated by loading the STAR human index, which is why it is almost the same for 1M to 25M read pairs. Cell Ranger's own run time (needed for the barcode list) is not included; see `results/timing.tsv` (`cellranger_count`).
 
+Accuracy against the Cell Ranger truth of the same depth (`results/scoring/scores.tsv`, truth threshold 1, tool call threshold 1):
+
+| Depth | Sensitivity (infected) | FPR (uninfected, truth-negative cells) | FPR_strict (all uninfected cells) |
+| --- | --- | --- | --- |
 | 25M | 0.9924 (9809 of 9884; 95% CI 0.9905 to 0.9939) | 0.0056 (69 of 12307) | 0.0285 (359 of 12602) |
 | 10M | 0.9882 (6770 of 6851; 95% CI 0.9853 to 0.9905) | 0.0050 (55 of 10982) | 0.0225 (252 of 11185) |
 | 5M | 0.9828 (5534 of 5631; 95% CI 0.9790 to 0.9859) | 0.0049 (54 of 10955) | 0.0174 (193 of 11100) |
@@ -156,8 +162,8 @@ Sensitivity is 0.9924, 0.9882 and 0.9828 at 25M, 10M and 5M, and FPR is 0.0056, 
 
 # Caveats
 
-- **HIV-only Kraken2 database.** The database contains only HIV, so every non-human read is classified against it alone. Results can differ from a run with a full microbial database. <!-- TODO: finalise with Megan which database goes in the paper. -->
-- **Minimum UMI rule.** <!-- TODO: describe exactly how PathogenTrack decides a taxon is present in a cell (the minimum UMI rule you found in PathogenTrack.py), since it sets the lowest count a cell can have and so affects sensitivity at low UMI counts. -->
+- **HIV-only Kraken2 database.** The database contains only HIV, so every non-human read is classified against it alone. Results can differ from a run with a full microbial database.
+- **Minimum UMI rule.** A cell's count for a taxon is the number of distinct barcode + UMI pairs among its reads that Kraken2 assigned to that taxon. PathogenTrack writes a taxon to `microbes.tsv` only if at least one cell has 2 or more UMIs for it. Individual cells can still have a count of 1, and every barcode on the supplied list gets a column, zero-filled. A call threshold of 1 therefore means "at least one UMI", as it does for the other tools.
 - **Barcodes come from Cell Ranger.** PathogenTrack only sees the cells on the list, so its cell universe is Cell Ranger's.
 - All timings are rep 1 on a shared server, so other users' jobs ran at the same time and run times are approximate.
 - The 10M and 5M runs use that depth's own Cell Ranger cell list (`barcodes_<SRR>-<depth>.tsv`). An earlier set of runs that reused the 25M list was discarded and re-run.

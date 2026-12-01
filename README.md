@@ -25,7 +25,6 @@ docs/                      one README per tool, plus cellranger_preprocessing.md
 envs/                      exported conda environments (one per tool)
 scripts/                   every script used for the results (see "Reproducing the Analysis")
 results/timing.tsv         run time and memory of every timed step
-results/OLD_timing.tsv     first 5M pilot timings (not used in the paper; see Reproducibility Notes)
 results/scoring/           truth tables, per-tool call tables, scores, call-threshold sweep, tool agreement
 dvsc_changes.patch         edits to upstream DVsc's analysis.snake (see docs/DVsc_README.md)
 ```
@@ -132,7 +131,7 @@ python scripts/hiv_counts.py scpathoquant \
 # (repeat for HIV_uninf1_25M / SRR6825026)
 
 # ViralTrack calls
-python scripts/hiv_counts.py scpathoquant \
+python scripts/hiv_counts.py viraltrack \
   --expression_table /home/skyemegan/viraltrack_final_output/SRR6825024-25M-VT-expression_table.tsv \
   --out results/scoring/calls_ViralTrack_SRR6825024_25M.tsv
 # (repeat for HIV_uninf1_25M / SRR6825026)
@@ -148,7 +147,7 @@ python scripts/score_calls.py --tool PathogenTrack --label 25M_rep1 \
   --calls-uninf results/scoring/calls_PathogenTrack_SRR6825026_25M.tsv \
   --truth-thresholds 1 2 5 --call-min 1 --out results/scoring/scores.tsv
 
-# call-threshold sweep -> scores_callsweep.tsv  (TEMPLATE: I could not find the command you used; replace with it)
+# call-threshold sweep -> scores_callsweep.tsv
 for tool in DVsc PathogenTrack ViralTrack scPathoQuant; do for c in 1 2 3 5; do
   python scripts/score_calls.py --tool $tool --label 25M --call-min $c \
     --truth-inf   results/scoring/truth_SRR6825024_25M.tsv \
@@ -201,7 +200,6 @@ One row per timed step, appended by `scripts/time_wrapper.sh`.
 | `max_rss_kb`               | Peak resident memory in kB                                                                     |
 | `threads`, `rep`           | Threads given to the step and the replicate number                                             |
 | `exit_status`              | 0 = success. Rows with a non-zero status are failed attempts and are excluded from the results |
-| `load1_start`              | Machine load when the step started. A high value means a noisy measurement                     |
 | `start_time`               | Start time of the step                                                                         |
 Rows with `stage` = `cellranger_mkref`, `cellranger_count`, `star_index_build`, `kraken2_build` are **setup costs** shared by the whole workflow. They are reported separately from per-sample run times. `pathogentrack_smoke` rows use 1M read pairs and are not results.
 
