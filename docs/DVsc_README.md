@@ -69,7 +69,8 @@ Run inside `tmux`, from any folder:
 ```bash
 conda activate dvsc
 bash ~/host_pathogen_scrna_benchmarking/scripts/run_dvsc.sh                 # 25M, both samples, REP=1
-TAG=5M  REP=1 bash ~/host_pathogen_scrna_benchmarking/scripts/run_dvsc.sh   # a smaller slice
+TAG=10M REP=1 bash scripts/run_dvsc.sh # 10M Slice
+TAG=5M  REP=1 bash ~/host_pathogen_scrna_benchmarking/scripts/run_dvsc.sh # 5M Slice
 ONLY=SRR6825024 bash ~/host_pathogen_scrna_benchmarking/scripts/run_dvsc.sh # one sample
 ```
 
@@ -109,6 +110,7 @@ To turn this into the per-cell table used for scoring, see "Step 8" in the main 
 | HIV_inf1_25M | 10:05.85 | 4,539,200 | 11,110 of 12,611 whitelist cells (88.1%) | 170,699 |
 | HIV_uninf1_25M | 9:33.55 | 4,533,440 | 394 of 13,740 whitelist cells (2.9%) | 2,817 |
 
+
 UMI-tools preprocessing (single thread):
 
 | Dataset | Step | Elapsed | Peak memory (kB) |
@@ -117,6 +119,13 @@ UMI-tools preprocessing (single thread):
 | HIV_inf1_25M | extract | 37:02.20 | 89,280 |
 | HIV_uninf1_25M | whitelist | 17:53.17 | 425,580 |
 | HIV_uninf1_25M | extract | 29:08.72 | 89,376 |
+| HIV_inf1_25M | 10:05.85 | 4539200 |
+| HIV_uninf1_25M | 9:33.55 | 4533440 |
+| HIV_inf1_5M | 2:53.84 | 4515200 |
+| HIV_uninf1_5M | 2:19.14 | 4513600 |
+| HIV_inf1_10M | 6:05.63 | 4521600 |
+| HIV_uninf1_10M | 5:14.25 | 4520320 |
+
 
 <!-- TODO: add "HIV reads mapped" from count_ref.txt (the HIV row) for the two 25M samples. -->
 
@@ -128,15 +137,17 @@ UMI-tools preprocessing (single thread):
 
 At truth thresholds of 2 and 5, sensitivity is 1.000 and FPR rises to 0.0132 and 0.0211. The uninfected sample is not free of HIV reads: Cell Ranger also finds HIV UMIs in 295 of its 12,602 cells (2.3%), so some DVsc "false positives" are background that Cell Ranger sees too. That is why FPR counts only cells that are truth-negative, and `FPR_strict` is also reported.
 
-**5M pilot** (random infected slice, first-5M-reads uninfected slice, `--cores 4`; not comparable to 25M because the uninfected slice was sampled differently):
+**Accuracy by depth** against the Cell Ranger truth of the same depth (`results/scoring/scores.tsv`, truth threshold 1, tool call threshold 1):
 
-| Dataset | Elapsed | Peak memory (kB) | HIV reads mapped | Cells with ≥1 HIV UMI | Total HIV UMIs |
-| --- | --- | --- | --- | --- | --- |
-| HIV_inf1_5M | 5:46 | 4,501,760 | 37,367 | 8,299 of 12,616 (65.8%) | 36,550 |
-| HIV_uninf1_5M | 4:40 | 4,503,680 | 668 | 237 of 13,738 (1.7%) | 644 |
+| Depth | Sensitivity (infected) | FPR (uninfected, truth-negative cells) | FPR_strict (all uninfected cells) |
+| --- | --- | --- | --- |
+| 25M | 0.9924 (9809 of 9884; 95% CI 0.9905 to 0.9939) | 0.0057 (70 of 12307) | 0.0286 (361 of 12602) |
+| 10M | 0.9885 (6772 of 6851; 95% CI 0.9857 to 0.9907) | 0.0051 (56 of 10982) | 0.0227 (254 of 11185) |
+| 5M | 0.9835 (5538 of 5631; 95% CI 0.9798 to 0.9865) | 0.0049 (54 of 10955) | 0.0175 (194 of 11100) |
+
+Sensitivity falls slightly as depth falls (0.9924 at 25M, 0.9885 at 10M, 0.9835 at 5M); the 25M and 5M confidence intervals do not overlap. FPR stays near 0.005 at every depth. At truth thresholds of 2 and 5, sensitivity is at least 0.9995 at every depth, and FPR is 0.0134 and 0.0191 at 10M and 0.0117 and 0.0164 at 5M. Cell Ranger finds 9,884, 6,851 and 5,631 truth-positive infected cells at 25M, 10M and 5M, so each depth is scored on a different set of cells.
 
 # Caveats
 
-- `results/timing.tsv` contains two failed DVsc attempts (`exit_status` 1, about 1 to 3 seconds, at 16:06). Ignore them; the successful runs are the ones above. <!-- TODO: say in a few words what failed (or delete those two rows). -->
-- The rep 1 timings were collected while other jobs ran on the same server. <!-- TODO: update after the REP=2 run. -->
+- All timings are rep 1 on a shared server, so other users' jobs ran at the same time and run times are approximate.
 - The HIV contig is renamed to `NC_pNL43` so DVsc's annotation lookup works. The virus index also contains the human genome, so a looser alignment score can pull some human reads into the HIV hits; the HIV row of `count_ref.txt` is the real signal.

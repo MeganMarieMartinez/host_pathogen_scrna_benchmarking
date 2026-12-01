@@ -54,7 +54,7 @@ The infected and uninfected slices are made the same way. Parameters can be chan
 
 `scripts/make_slices.sh` makes 10M and 5M read-pair slices by sampling **from the 25M slice**
 (10M from 25M, then 5M from 10M, `seqtk sample -s 100` on both mates). It also gzips them into
-Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` <!--TODO: 10m and 5m depths no longer reuse 25m cell list. Accuracy is now score at all three depths.>
+Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_slices.sh` makes 10M and 5M read-pair slices by sampling **from the 25M slice** (10M from 25M, then 5M from 10M, `seqtk sample -s 100` on both mates) and gzips them into Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/`. Each depth gets its own Cell Ranger run, which gives that depth's truth and PathogenTrack cell list: `TAG=10M bash scripts/cellranger_barcodes.sh`, then `TAG=5M bash scripts/cellranger_barcodes.sh`. The 10M and 5M depths do not reuse the 25M cell list.
 
 # Software
 
@@ -182,6 +182,7 @@ The infected and uninfected libraries were both run through Cell Ranger with a h
 - `FP_strict` and `FPR_strict` count every called cell in the uninfected library, regardless of Cell Ranger's count.
 - Scoring is on cells present in both the truth table and the tool's table (Cell Ranger's cell calls). Confidence intervals are 95% Wilson intervals.
 - A tool call is positive when the tool reports at least `--call-min` HIV UMIs (1).
+- Truth is depth-specific: Cell Ranger is run separately on the 25M, 10M and 5M slices, and each depth is scored against its own result. The number of truth-positive infected cells falls with depth (9,884, 6,851 and 5,631), so sensitivities at different depths are measured on different sets of cells.
 
 > [!NOTE] 
 > Because truth is another tool's output, the scores measure agreement with Cell Ranger, not with a known ground truth. We therefore report sensitivity and FPR, not precision.
@@ -204,17 +205,17 @@ One row per timed step, appended by `scripts/time_wrapper.sh`.
 | `start_time`               | Start time of the step                                                                         |
 Rows with `stage` = `cellranger_mkref`, `cellranger_count`, `star_index_build`, `kraken2_build` are **setup costs** shared by the whole workflow. They are reported separately from per-sample run times. `pathogentrack_smoke` rows use 1M read pairs and are not results.
 
-> **Timing caveat:** the 25M `rep 1` runs of DVsc and PathogenTrack overlapped with each other and with Cell Ranger on the same server (compare `start_time` and `elapsed_s`; `load1_start` was 7 to 11 for several). The 5M runs (Nov 23) ran one after another and have a lower load. <!-- TODO: update after the REP=2 25M runs. -->
-
 ### `results/scoring/`
+
+`label` in `scores*.tsv` is the depth.
 
 | File                         | Description                                                                                                                      |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `truth_<SRR>_25M.tsv`        | Cell Ranger HIV UMIs per cell                                                                                                    |
-| `calls_<tool>_<SRR>_25M.tsv` | Tool HIV UMIs per cell                                                                                                           |
+| `truth_<SRR>_<depth>.tsv`        | Cell Ranger HIV UMIs per cell                                                                                                    |
+| `calls_<tool>_<SRR>_<depth>.tsv` | Tool HIV UMIs per cell                                                                                                           |
 | `scores.tsv`                 | One row per tool and truth threshold: TP, FN, sensitivity, FP, TN, FPR, `FP_strict`, `FPR_strict`, with 95% CIs (`*_lo`, `*_hi`) |
 | `scores_callsweep.tsv` | Same columns as `scores.tsv`, with the tool's minimum UMI count for a positive call (`call_min_umis`) set to 1, 2, 3 and 5 |
-| `agreement_25M.tsv` | Pairwise tool agreement per sample: cells called by both (`both_pos`), only one tool, or neither; `agreement`, `jaccard`; and `err_a`, `err_b`, `err_both` (errors against the truth, and how many are shared) |
+| `agreement_<depth>.tsv` | Pairwise tool agreement per sample: cells called by both (`both_pos`), only one tool, or neither; `agreement`, `jaccard`; and `err_a`, `err_b`, `err_both` (errors against the truth, and how many are shared) |
 
 ## Results map
 
@@ -226,6 +227,7 @@ Rows with `stage` = `cellranger_mkref`, `cellranger_count`, `star_index_build`, 
 | Accuracy | Sensitivity vs FPR across truth thresholds | <!-- TODO: scripts/make_figures.py --> | `results/scoring/scores.tsv` |
 | Run time and memory | Time and peak memory table (setup separated) | <!-- TODO: scripts/make_figures.py --> | `results/timing.tsv` |
 | Scaling | 5M vs 25M run time and memory | <!-- TODO --> | `results/timing.tsv` |
+<!-- TODO: Add rows for accuracy by depth (score_calls.py) and agreement by depth (tool_agreement.py). -->
 
 # Reproducibility Notes
 

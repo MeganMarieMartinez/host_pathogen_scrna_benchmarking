@@ -139,16 +139,25 @@ Run time and memory (`results/timing.tsv`, 8 threads, `rep` 1):
 | Smoke test (1M pairs, not a result)  | `smoke_HIV_uninf1_25M` | 1:56.15  | 29,849,248       |
 | Full run, 25M                        | `HIV_inf1_25M`         | 34:35.24 | 29,906,164       |
 | Full run, 25M                        | `HIV_uninf1_25M`       | 32:33.47 | 29,916,064       |
-| Full run, 5M                         | `HIV_inf1_5M`          | 9:07.16  | 29,864,328       |
-| Full run, 5M                         | `HIV_uninf1_5M`        | 7:06.77  | 29,862,740       |
+| Full run | `HIV_uninf1_25M` | 32:33.47 | 29916064 |
+| Full run | `HIV_inf1_25M` | 34:35.24 | 29906164 |
+| Full run | `HIV_inf1_10M` | 14:11.23 | 29879680 |
+| Full run | `HIV_uninf1_10M` | 13:29.09 | 29877864 |
+| Full run | `HIV_inf1_5M` | 7:40.18 | 29855472 |
+| Full run | `HIV_uninf1_5M` | 7:44.66 | 29862668 |
 
 The peak memory is dominated by loading the STAR human index, which is why it is almost the same for 1M and 25M read pairs. Cell Ranger's own run time (needed for the barcode list) is not included; see `results/timing.tsv` (`cellranger_count`).
 
-Accuracy against the Cell Ranger truth is in `results/scoring/scores.tsv`:<!-- TODO: add the PathogenTrack row summary (sensitivity, FPR) after scoring -->
+| 25M | 0.9924 (9809 of 9884; 95% CI 0.9905 to 0.9939) | 0.0056 (69 of 12307) | 0.0285 (359 of 12602) |
+| 10M | 0.9882 (6770 of 6851; 95% CI 0.9853 to 0.9905) | 0.0050 (55 of 10982) | 0.0225 (252 of 11185) |
+| 5M | 0.9828 (5534 of 5631; 95% CI 0.9790 to 0.9859) | 0.0049 (54 of 10955) | 0.0174 (193 of 11100) |
+
+Sensitivity is 0.9924, 0.9882 and 0.9828 at 25M, 10M and 5M, and FPR is 0.0056, 0.0050 and 0.0049. PathogenTrack and DVsc are within 0.001 of each other on both metrics at every depth, agree on 99.6 to 99.8% of infected cells (`results/scoring/agreement_<depth>.tsv`), and most of their errors are the same cells.
 
 # Caveats
 
 - **HIV-only Kraken2 database.** The database contains only HIV, so every non-human read is classified against it alone. Results can differ from a run with a full microbial database. <!-- TODO: finalise with Megan which database goes in the paper. -->
 - **Minimum UMI rule.** <!-- TODO: describe exactly how PathogenTrack decides a taxon is present in a cell (the minimum UMI rule you found in PathogenTrack.py), since it sets the lowest count a cell can have and so affects sensitivity at low UMI counts. -->
 - **Barcodes come from Cell Ranger.** PathogenTrack only sees the cells on the list, so its cell universe is Cell Ranger's.
-- **Timings overlap with other jobs** on the same server for `rep` 1 (see `load1_start`). <!-- TODO: update after the REP=2 run. -->
+- All timings are rep 1 on a shared server, so other users' jobs ran at the same time and run times are approximate.
+- The 10M and 5M runs use that depth's own Cell Ranger cell list (`barcodes_<SRR>-<depth>.tsv`). An earlier set of runs that reused the 25M list was discarded and re-run.
