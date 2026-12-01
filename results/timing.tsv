@@ -48,3 +48,7 @@ ViralTrack   	 HIV_inf1_10M        	 8:26.96 	   32082020	 viraltrack_scanning	 
 ViralTrack   	 HIV_inf1_10M        	 1:21.95 	     596800	 viraltrack_demux   	   1	       8	     81.95	    86.65	 1.98   	           0	 2026-11-28 15:36:28
 ViralTrack   	 HIV_uninf1_10M      	 8:07.27 	   32076324	 viraltrack_scanning	   1	       8	    487.27	  1461.4 	 120.72 	           0	 2026-11-28 23:23:47
 ViralTrack   	 HIV_uninf1_10M      	 1:17.36 	     548480	 viraltrack_demux   	   1	       8	     77.36	    80.22	 2.28   	           0	 2026-11-28 23:35:06
+PathogenTrack	HIV_inf1_10M	14:11.23	29879680	pathogentrack_run	1	8	851.23	1225.11	117.52	0	8.38	2026-11-24 14:09:26
+PathogenTrack	HIV_uninf1_10M	13:29.09	29877864	pathogentrack_run	1	8	809.09	1210.35	117.51	0	11.15	2026-11-24 14:23:37
+PathogenTrack	HIV_inf1_5M	7:40.18	29855472	pathogentrack_run	1	8	460.18	670.34	88.26	0	11.82	2026-11-24 14:37:11
+PathogenTrack	HIV_uninf1_5M	7:44.66	29862668	pathogentrack_run	1	8	464.66	650.19	68.90	0	21.72	2026-11-24 14:44:51
