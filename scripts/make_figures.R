@@ -219,3 +219,14 @@ space_plot <- ggplot(
   theme_classic()
 space_plot
 
+
+#### saving all of the plots ####
+ggsave("./results/figures/time_complexity.png", plot = time_plot, width = 20, height = 5, dpi = 300)
+ggsave("./results/figures/memory_complexity.png", plot = space_plot, width = 20, height = 5, dpi = 300)
+ggsave("./results/figures/spq_confusion_matrix.png", plot = spq_cm, width = 20, height = 5, dpi = 300)
+ggsave("./results/figures/dvsc_confusion_matrix.png", plot = dvsc_cm, width = 20, height = 5, dpi = 300)
+ggsave("./results/figures/vt_confusion_matrix.png", plot = vt_cm, width = 20, height = 5, dpi = 300)
+ggsave("./results/figures/pt_confusion_matrix.png", plot = pt_cm, width = 20, height = 5, dpi = 300)
+
+
+
