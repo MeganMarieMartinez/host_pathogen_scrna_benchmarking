@@ -73,6 +73,8 @@ Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_sli
 | UMI-tools     | 1.1.0                                                                    | https://github.com/CGATOxford/UMI-tools                            |
 | seqtk         | 1.4-r122                                                                 | https://github.com/lh3/seqtk                                       |
 | SRA Toolkit   | 3.0.3                                                                    | https://github.com/ncbi/sra-tools                                  |
+| R with tidyverse   | x.y.z                                                                    | example.com                                 |
+
 # Installation Guides
 
 1. **Clone the repo and create conda environments.** Separate conda environments were used for different tools. The environments used were exported using `scripts/export_envs.sh` and can easily be recreated:

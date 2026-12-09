@@ -72,9 +72,10 @@ tool_run <- c('dvsc_snakemake','scpathoquant_run','viraltrack_scanning','viraltr
 # creating a column for reads (int) to be used for plotting
 subset_runs <- times %>% filter(dataset %in% read_subsets & stage %in% tool_run) %>% mutate(reads = case_when(str_ends(dataset, "25M") ~ 25, str_ends(dataset, "10M") ~ 10, str_ends(dataset, "5M") ~ 5))
 
-# viral track was split into two parts: times are summed, peak memory is the max of the two steps
+# since viral track was split into two parts, summing those times and max_rss_kb together
 viraltrack_total <- subset_runs %>% filter(tool == "ViralTrack", stage %in% c("viraltrack_scanning", "viraltrack_demux")) %>%
-  group_by(dataset) %>% summarise(elapsed_s = sum(elapsed_s, na.rm = TRUE), max_rss_kb = max(max_rss_kb, na.rm = TRUE), reads = first(reads), tool = "ViralTrack", stage = "total", rep = first(rep), .groups = "drop")
+  group_by(dataset) %>% summarise(across(where(is.numeric) & !any_of(c("reads", "rep", "threads")),~ sum(.x, na.rm = TRUE)), reads = first(reads), tool = "ViralTrack", stage = "total", rep = first(rep), .groups = "drop")
+
 
 # creating a dataframe for plotting -> adding a helper column for infected and uninfected for linetype
 plot_df <- subset_runs %>% bind_rows(viraltrack_total) %>%
