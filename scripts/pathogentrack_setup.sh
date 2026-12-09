@@ -47,7 +47,7 @@ else
   case $HOST_GTF in
     *.gz) GTF=$WORK/refs/host_genes.gtf.tmp; zcat "$HOST_GTF" > "$GTF" ;;
   esac
-  log "STAR genomeGenerate starting (slow; needs about 30 GB RAM)"
+  log "STAR genomeGenerate starting (slow; needs about 60 GB RAM)"
   STAGE=star_index_build THREADS="$THREADS" bash "$WRAP" PathogenTrack star_hg38 \
     STAR --runThreadN "$THREADS" --runMode genomeGenerate --genomeDir "$STAR_INDEX" \
     --genomeFastaFiles "$HOST_REF/fasta/genome.fa" --sjdbGTFfile "$GTF" --sjdbOverhang 100 \
