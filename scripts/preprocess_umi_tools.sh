@@ -3,7 +3,7 @@ set -eu
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate umitools
 
-SHARED=/home/skyemegan
+SHARED=${SHARED:-/home/skyemegan}
 OUT=${OUT:-$HOME/dvsc_work/preproc}
 PATTERN=CCCCCCCCCCCCCCCCNNNNNNNNNN
 SIZE=${SIZE:-25M}

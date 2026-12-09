@@ -1,6 +1,6 @@
 set -euo pipefail
  
-SHARED=/home/skyemegan
+SHARED=${SHARED:-/home/skyemegan}
 SRC=$SHARED/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0
 EGFP_DIR=$SHARED/egfp_ref # only used if SRC has no EGFP
 WORK=${WORK:-$HOME/cellranger_work}

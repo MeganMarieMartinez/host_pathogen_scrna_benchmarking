@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate pathogentrack
 
-SHARED=/home/skyemegan
+SHARED=${SHARED:-/home/skyemegan}
 HOST_REF=${HOST_REF:-$SHARED/refdata-gex-GRCh38-2024-A}   
 HIV_SRC=${HIV_SRC:-$SHARED/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0}
 HIV_CONTIG=${HIV_CONTIG:-HIV-1_pNL4-3} 
