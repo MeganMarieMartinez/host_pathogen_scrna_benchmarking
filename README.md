@@ -217,8 +217,6 @@ Rows with `stage` = `cellranger_mkref`, `cellranger_count`, `star_index_build`, 
 
 ## Results map
 
-<!-- TODO: Will eventually map to actual figures in the paper. -->
-
 | Paper section | Figure/table | Script | Input |
 | --- | --- | --- | --- |
 | Accuracy | Sensitivity and FPR table | `scripts/score_calls.py` | `results/scoring/*.tsv`,`scripts/tool_agreement.py`,`results/scoring/scores_callsweep.tsv` |

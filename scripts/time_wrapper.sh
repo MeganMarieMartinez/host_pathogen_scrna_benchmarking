@@ -28,7 +28,7 @@ elif [ "$(head -n 1 "$f" | awk -F'\t' '{print NF}')" -eq 4 ]; then
     tail -n +2 "$f" | awk -F'\t' -v OFS='\t' '{print $0,"NA","NA","NA","NA","NA","NA","NA","NA"}'
   } > "$f.new" && mv "$f.new" "$f"
 fi
-printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
   "$tool" "$dataset" "${elapsed:-NA}" "${maxrss:-NA}" "$stage" "$rep" "$threads" "${elapsed_s:-NA}" "${user:-NA}" "${sys:-NA}" "$status" "$start" >> "$f"
 echo "[time_wrapper] $tool $dataset $stage rep$rep: ${elapsed_s}s wall, ${user}s user, ${maxrss} kB peak, exit $status" >&2
 exit "$status"
