@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 #   1. umi_tools extract: reads the 16 bp cell barcode + 10 bp UMI from R1, keeps only
 #      barcodes on the supplied list, and moves barcode+UMI into the R2 read name.
 #   2. fastp: removes low-quality / low-complexity R2 reads.

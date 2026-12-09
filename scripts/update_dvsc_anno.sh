@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
  
 cd ~/dvsc_work

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
  
 REFDIR=${REFDIR:-/home/skyemegan/ref_dvsc}

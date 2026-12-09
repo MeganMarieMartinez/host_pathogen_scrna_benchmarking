@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
  
 source "$(conda info --base)/etc/profile.d/conda.sh"

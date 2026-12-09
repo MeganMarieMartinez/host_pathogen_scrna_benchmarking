@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 REPO=${REPO:-$HOME/host_pathogen_scrna_benchmarking}
 
 mkdir -p $REPO/envs

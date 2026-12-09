@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 
 WORK=$HOME/dvsc_work

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 tool=$1; dataset=$2; shift 2
 stage=${STAGE:-all}; rep=${REP:-1}; threads=${THREADS:-NA}
 start=$(date '+%F %T')

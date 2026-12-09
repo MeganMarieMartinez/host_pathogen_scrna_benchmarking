@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 source "$(conda info --base)/etc/profile.d/conda.sh"

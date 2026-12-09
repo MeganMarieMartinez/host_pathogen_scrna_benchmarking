@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 SHARED=${SHARED:-/home/skyemegan}
