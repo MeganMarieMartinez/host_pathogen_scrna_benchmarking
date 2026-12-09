@@ -15,7 +15,7 @@ score_calls <- as.data.frame(read_tsv('./results/scoring/scores_callsweep.tsv'))
 
 # first -> making confusion matrices
 cm_maker <- function(score_calls, threshold, tool_name, cmu_value) {
-  data <- score_calls %>% filter(tool == tool_name & truth_min_umis == threshold & call_min_umis == cmu_value) # accessing row
+  data <- score_calls %>% filter(tool == tool_name & truth_min_umis == threshold & call_min_umis == cmu_value & label == '25M') # accessing row
   # extracting the TP, FP, FN, and TN from score calls
   tp <- data$TP  # True Positive
   fp <- data$FP  # False Positive
