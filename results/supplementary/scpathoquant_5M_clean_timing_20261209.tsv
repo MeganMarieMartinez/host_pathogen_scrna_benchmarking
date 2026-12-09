@@ -1,0 +1,3 @@
+tool	dataset	elapsed	max_rss_kb	stage	rep	threads	elapsed_s	user_s	sys_s	exit_status	start_time
+ScPathoQuant	HIV_inf1_5M	2:10.97	6832320	scpathoquant_run	1	8	130.97	173.39	17.44	0	2026-12-09 17:05:14
+ScPathoQuant	HIV_uninf1_5M	1:55.94	7781440	scpathoquant_run	1	8	115.94	161.11	17.90	0	2026-12-09 17:07:25
