@@ -85,11 +85,15 @@ cd host_pathogen_scrna_benchmarking
 conda env create -f envs/dvsc.yml
 conda env create -f envs/umitools.yml
 conda env create -f envs/pathogentrack.yml
-conda env create -f envs/scpathoquant.yml
+conda env create -f envs/download.yml
 conda env create -f envs/viral-track.yml
 ```
+> [!NOTE] 
+> scPathoQuant is installed from its own repository: see 'docs/scpathoquant_README.md'
+
+
 2. **Install Cell Ranger.** See `docs/cellranger_preprocessing.md` for a more in-depth guide.
-3. **Install the data tools.** `scripts/download.sh` needs `prefetch`, `srapath`, `sra-stat`, `fastq-dump` and `seqtk` on the `PATH`. <!-- TODO: say which env they live in, or add an envs/download.yml -->
+3. **Install the data tools.** `scripts/download.sh` needs `prefetch`, `srapath`, `sra-stat`, `fastq-dump` and `seqtk` on the `PATH`.  Create the environment with `conda env create -f envs/download.yml` and run `conda activate download` before running it.
 
 4. **Per-tool setup:**
 	- **DVsc**: `docs/DVsc_README.md`

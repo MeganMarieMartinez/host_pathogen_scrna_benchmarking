@@ -1,4 +1,4 @@
-name: viraltrack
+name: viral-track
 channels:
   - conda-forge
   - bioconda
@@ -300,4 +300,3 @@ dependencies:
   - yq=4.4.5=pyh5ded981_0
   - zlib-ng=2.3.3=hce19668_1
   - zstd=1.5.7=hb78ec9c_7
-prefix: /home/mmartinez30/miniconda3/envs/viraltrack

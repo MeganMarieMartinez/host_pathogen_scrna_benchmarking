@@ -1,3 +1,4 @@
+# Dependency list only. It does not install the scpathoquant command; see docs/scpathoquant_README.md.
 name: scpathoquant
 channels:
   - conda-forge
@@ -13,3 +14,4 @@ dependencies:
   - pyGenomeTracks>=3.6
   - seaborn>=0.13
   - bedops
+  - pandas
