@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
+
+# ================================================================================================
+# export_envs.sh - save the conda environments as .yml files so they can be recreated.
+# ================================================================================================
+
 REPO=${REPO:-$HOME/host_pathogen_scrna_benchmarking}
 
+# create /envs folder if it doesn't exist yet
 mkdir -p $REPO/envs
 
 conda env export -n pathogentrack --no-builds > $REPO/envs/pathogentrack.yml
