@@ -36,12 +36,12 @@ echo "UMI Tools preprocessing for SRR6825026_25M"
 
 umi_tools whitelist --stdin "$uninfected_r1" \
                     --bc-pattern=CCCCCCCCCCCCCCCCNNNNNNNNNN \
-                    --log2stderr > SRR6825024-25M_whitelist.txt;
+                    --log2stderr > SRR6825026-25M_whitelist.txt;
 
 # extract barcodes and UMIS -> add to readnames
 umi_tools extract --bc-pattern=CCCCCCCCCCCCCCCCNNNNNNNNNN \
                   --stdin "$uninfected_r1" \
                   --stdout=SRR6825026-25M_extracted_S1_L001_R1_0001.fastq \
                   --read2-in "$uninfected_r2" \
-                  --read2-out=SRR6825026-25M_extracted_S1_L001_R1_0001.fastq  \
+                  --read2-out=SRR6825026-25M_extracted_S1_L001_R2_0001.fastq  \
                   --whitelist=SRR6825026-25M_whitelist.txt;
