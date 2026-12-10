@@ -15,7 +15,7 @@ score_calls <- as.data.frame(read_tsv('./results/scoring/scores_callsweep.tsv'))
 
 # first -> making confusion matrices
 cm_maker <- function(score_calls, threshold, tool_name, cmu_value) {
-  data <- score_calls %>% filter(tool == tool_name & truth_min_umis == threshold & call_min_umis == cmu_value) # accessing row
+  data <- score_calls %>% filter(tool == tool_name & truth_min_umis == threshold & call_min_umis == cmu_value & label == '25M') # accessing row
   # extracting the TP, FP, FN, and TN from score calls
   tp <- data$TP  # True Positive
   fp <- data$FP  # False Positive
@@ -65,7 +65,6 @@ pt_cm <- cm_maker(score_calls, threshold = 1, tool = 'PathogenTrack',cmu_value =
 
 #### creating plots for time and space complexity ####
 times <- as.data.frame(read_tsv('./results/timing.tsv'))
-View(times)
 
 # goal -> making a graph that includes each tool and how the time increases per read subset
 read_subsets <- c('HIV_inf1_25M','HIV_uninf1_25M','HIV_inf1_5M','HIV_uninf1_5M','HIV_inf1_10M','HIV_uninf1_10M')

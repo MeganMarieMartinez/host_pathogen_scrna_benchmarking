@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 #   1. umi_tools extract: reads the 16 bp cell barcode + 10 bp UMI from R1, keeps only
 #      barcodes on the supplied list, and moves barcode+UMI into the R2 read name.
 #   2. fastp: removes low-quality / low-complexity R2 reads.
@@ -43,7 +44,7 @@ for t in PathogenTrack STAR kraken2 fastp umi_tools; do
   command -v "$t" >/dev/null || die "$t is not on PATH"
 done
 log "STAR $(STAR --version 2>&1 | head -n 1) | $(kraken2 --version 2>&1 | head -n 1) | umi_tools $(umi_tools --version 2>&1 | head -n 1) | fastp $(fastp --version 2>&1 | head -n 1)"
-[ -s "$STAR_INDEX/SAindex" ]    || die "STAR index not found at $STAR_INDEX (run setup_pathogentrack_refs.sh)"
+[ -s "$STAR_INDEX/SAindex" ]    || die "STAR index not found at $STAR_INDEX (run pathogentrack_setup.sh)"
 [ -s "$KRAKEN_DB/hash.k2d" ]    || die "Kraken2 database not found at $KRAKEN_DB (run setup_pathogentrack_refs.sh)"
 if [ ! -d "$FQ_DIR" ]; then
   die "FASTQ folder $FQ_DIR not found. cellranger_barcodes.sh creates it in its Step 2 (older versions used $CR_WORK/fastq: set FQ_DIR if so)"

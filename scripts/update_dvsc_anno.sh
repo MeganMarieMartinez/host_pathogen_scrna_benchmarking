@@ -1,7 +1,8 @@
+#!/usr/bin/env bash
 set -eu
  
 cd ~/dvsc_work
-HG=/home/skyemegan/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0/fasta/genome.fa
+HG=${HG:-/home/skyemegan/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0/fasta/genome.fa}
 HIV_CONTIG='HIV-1_pNL4-3' # contig name in the Cell Ranger FASTA
 DVSC_ID='NC_pNL43' # must match build_dvsc_index.sh
  

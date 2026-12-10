@@ -1,7 +1,8 @@
+#!/usr/bin/env bash
 set -eu
  
-REFDIR=/home/skyemegan/ref_dvsc
-HG=/home/skyemegan/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0/fasta/genome.fa
+REFDIR=${REFDIR:-/home/skyemegan/ref_dvsc}
+HG=${HG:-/home/skyemegan/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0/fasta/genome.fa}
 HIV_CONTIG='HIV-1_pNL4-3'
 DVSC_ID='NC_pNL43'
 THREADS=8

@@ -1,7 +1,11 @@
-REPO=$HOME/host_pathogen_scrna_benchmarking
+#!/usr/bin/env bash
+REPO=${REPO:-$HOME/host_pathogen_scrna_benchmarking}
 
 mkdir -p $REPO/envs
 
 conda env export -n pathogentrack --no-builds > $REPO/envs/pathogentrack.yml
 conda env export -n dvsc --no-builds > $REPO/envs/dvsc.yml
 conda env export -n umitools --no-builds > $REPO/envs/umitools.yml
+# the next lines only run if that env exists on this account, so a missing env never overwrites its yml with an empty file
+conda env list | grep -q '^viral-track ' && conda env export -n viral-track --no-builds > $REPO/envs/viral-track.yml || echo "skipped viraltrack: env not found"
+conda env list | grep -q '^download ' && conda env export -n download --no-builds > $REPO/envs/download.yml || echo "skipped download: env not found"

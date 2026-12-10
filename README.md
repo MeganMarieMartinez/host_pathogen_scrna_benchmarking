@@ -51,6 +51,9 @@ The script `scripts/download.sh` documents how slices were made from each sample
 
 The infected and uninfected slices are made the same way. Parameters can be changed through environment variables (`N`, `TAG`, `CHUNK`, `JOBS`, `SEED`, `SHARED`) which are explained in the script.
 
+> [!NOTE]
+> The slices were generated with the system SRA tools (`prefetch` 3.0.3) and seqtk 1.5; `envs/download.yml` provides sra-tools 3.4.1 and seqtk 1.5.
+
 `scripts/make_slices.sh` makes 10M and 5M read-pair slices by sampling **from the 25M slice**
 (10M from 25M, then 5M from 10M, `seqtk sample -s 100` on both mates). It also gzips them into
 Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_slices.sh` makes 10M and 5M read-pair slices by sampling **from the 25M slice** (10M from 25M, then 5M from 10M, `seqtk sample -s 100` on both mates) and gzips them into Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/`. Each depth gets its own Cell Ranger run, which gives that depth's truth and PathogenTrack cell list: `TAG=10M bash scripts/cellranger_barcodes.sh`, then `TAG=5M bash scripts/cellranger_barcodes.sh`. The 10M and 5M depths do not reuse the 25M cell list.
@@ -73,6 +76,8 @@ Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_sli
 | UMI-tools     | 1.1.0                                                                    | https://github.com/CGATOxford/UMI-tools                            |
 | seqtk         | 1.4-r122                                                                 | https://github.com/lh3/seqtk                                       |
 | SRA Toolkit   | 3.0.3                                                                    | https://github.com/ncbi/sra-tools                                  |
+| R with tidyverse   | x.y.z                                                                    | example.com                                 |
+
 # Installation Guides
 
 1. **Clone the repo and create conda environments.** Separate conda environments were used for different tools. The environments used were exported using `scripts/export_envs.sh` and can easily be recreated:
@@ -80,14 +85,19 @@ Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_sli
 ```bash
 git clone https://github.com/MeganMarieMartinez/host_pathogen_scrna_benchmarking.git
 cd host_pathogen_scrna_benchmarking
+conda env create -f envs/download.yml
 conda env create -f envs/dvsc.yml
 conda env create -f envs/umitools.yml
 conda env create -f envs/pathogentrack.yml
-conda env create -f envs/scpathoquant.yml
 conda env create -f envs/viral-track.yml
 ```
+> [!NOTE] 
+> scPathoQuant is installed from its own repository: see 'docs/scpathoquant_README.md'
+
+
+
 2. **Install Cell Ranger.** See `docs/cellranger_preprocessing.md` for a more in-depth guide.
-3. **Install the data tools.** `scripts/download.sh` needs `prefetch`, `srapath`, `sra-stat`, `fastq-dump` and `seqtk` on the `PATH`. <!-- TODO: say which env they live in, or add an envs/download.yml -->
+3. **Install the data tools.** `scripts/download.sh` needs `prefetch`, `srapath`, `sra-stat`, `fastq-dump` and `seqtk` on the `PATH`.  Create the environment with `conda env create -f envs/download.yml` and run `conda activate download` before running it.
 
 4. **Per-tool setup:**
 	- **DVsc**: `docs/DVsc_README.md`
@@ -175,6 +185,9 @@ The infected and uninfected libraries were both run through Cell Ranger with a h
 **False-Positive Rate (FPR):** Of the truth-negative cells in the uninfected sample, what the tools calls positive.
 **Run Time and Peak Memory:** From `usr/bin/time -v` via `scripts/time_wrapper.sh`
 
+> [!NOTE]
+> Viral-Track runs in two sequential steps (scanning and demux). Its plotted memory is the sum of the two steps' peak memory. This overstates the true peak (the larger of the two), albeit only by by 0.2 to 0.9 GiB (about 1 to 3%).
+
 - The truth for a cell is the number of HIV UMIs Cell Ranger counted for it: all genes on the `HIV-1_pNL4-3` contig of the combined reference (`hiv_counts.py cellranger`).
 - A cell is truth-positive if it has at least `--truth-thresholds` HIV UMIs. The primary threshold is 1, and 2 and 5 are reported as a check.
 - Sensitivity uses truth-positive cells in the infected library. FPR uses the uninfected library's cells whose truth count is below the threshold (so uninfected cells that Cell Ranger itself shows HIV in are not counted as false positives).
@@ -216,8 +229,6 @@ Rows with `stage` = `cellranger_mkref`, `cellranger_count`, `star_index_build`, 
 | `agreement_<depth>.tsv` | Pairwise tool agreement per sample: cells called by both (`both_pos`), only one tool, or neither; `agreement`, `jaccard`; and `err_a`, `err_b`, `err_both` (errors against the truth, and how many are shared) |
 
 ## Results map
-
-<!-- TODO: Will eventually map to actual figures in the paper. -->
 
 | Paper section | Figure/table | Script | Input |
 | --- | --- | --- | --- |

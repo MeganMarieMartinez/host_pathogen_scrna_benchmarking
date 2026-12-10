@@ -1,9 +1,10 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate pathogentrack
 
-SHARED=/home/skyemegan
+SHARED=${SHARED:-/home/skyemegan}
 HOST_REF=${HOST_REF:-$SHARED/refdata-gex-GRCh38-2024-A}   
 HIV_SRC=${HIV_SRC:-$SHARED/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0}
 HIV_CONTIG=${HIV_CONTIG:-HIV-1_pNL4-3} 
@@ -46,7 +47,7 @@ else
   case $HOST_GTF in
     *.gz) GTF=$WORK/refs/host_genes.gtf.tmp; zcat "$HOST_GTF" > "$GTF" ;;
   esac
-  log "STAR genomeGenerate starting (slow; needs about 30 GB RAM)"
+  log "STAR genomeGenerate starting (slow; needs about 60 GB RAM)"
   STAGE=star_index_build THREADS="$THREADS" bash "$WRAP" PathogenTrack star_hg38 \
     STAR --runThreadN "$THREADS" --runMode genomeGenerate --genomeDir "$STAR_INDEX" \
     --genomeFastaFiles "$HOST_REF/fasta/genome.fa" --sjdbGTFfile "$GTF" --sjdbOverhang 100 \

@@ -1,15 +1,16 @@
 # ScPathoQuant Installation and Usage
 
-## Installation 
+## Installation
 
-Install scPathoQuant repository via git clone and add to your path:
-```
+scPathoQuant is installed from its own repository. `envs/scpathoquant.yml` in this repo is only a list of its dependencies and does not install the `scpathoquant` command.
+
+```bash
 git clone https://github.com/galelab/scPathoQuant.git
 cd scPathoQuant
-```
-Build ScPathoQuant environment
-```
-conda env create -f envs/scpathoquant.yml
+conda env create -f condaenv.yml -n scpathoquant
+conda activate scpathoquant
+pip install --no-deps .
+scpathoquant -h        # should print the usage
 ```
 
 
