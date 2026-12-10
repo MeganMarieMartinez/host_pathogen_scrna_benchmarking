@@ -151,9 +151,8 @@ make_slice() {   # make_slice <SRR id> <folder name under $SHARED>
  
   # ---- Step 2: convert + sample each chunk (finished chunks are skipped) ----
 
-  # prints the chunk numbers 0,1,2,...
+  # prints the chunk numbers 0,1,2,..., and runs do_chunk for up to $JOBS chunks at the same time
   seq 0 $(( nchunks - 1 )) \
-    # runs do_chunk for up to {JOBS} number of chunks at the same time
     | xargs -P "$JOBS" -I{} bash -c 'set -euo pipefail; do_chunk "$1"' _ {} \
     || die "some chunks failed (see messages above); fix the cause and re-run: finished chunks are skipped"
   log "all $nchunks chunks done (elapsed: ${SECONDS}s)"

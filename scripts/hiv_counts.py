@@ -160,7 +160,8 @@ def cmd_viraltrack(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = p.add_subparsers(dest="cmd", required=True)
+    sub = p.add_subparsers(dest="cmd")
+    sub.required = True
     d = sub.add_parser("dvsc")
     d.add_argument("--countbyumi", required=True, help="DVsc countbyumi file (virus, barcode, count)")
     d.add_argument("--whitelist", required=True, help="the UMI-tools whitelist DVsc was run with (defines the cells)")
