@@ -1,10 +1,10 @@
 sample	tool_a	tool_b	truth_min_umis	call_min_umis	n_cells	both_pos	only_a	only_b	both_neg	agreement	jaccard	err_a	err_b	err_both
 infected	DVsc	PathogenTrack	1	1	9139	6450	23	14	2652	0.9960	0.9943	93	97	85
-infected	DVsc	ViralTrack	1	1	9130	5624	849	957	1700	0.8022	0.7569	93	610	36
+infected	DVsc	ViralTrack	1	1	9128	6466	7	139	2516	0.9840	0.9779	93	32	29
 infected	DVsc	scPathoQuant	1	1	9139	5167	1306	25	2641	0.8544	0.7952	93	1071	77
-infected	PathogenTrack	ViralTrack	1	1	9130	5622	842	959	1707	0.8027	0.7574	97	610	40
+infected	PathogenTrack	ViralTrack	1	1	9128	6457	7	148	2516	0.9830	0.9766	97	32	28
 infected	PathogenTrack	scPathoQuant	1	1	9139	5168	1296	24	2651	0.8556	0.7965	97	1071	82
-infected	ViralTrack	scPathoQuant	1	1	9130	4672	1909	520	2029	0.7340	0.6579	610	1071	255
+infected	ViralTrack	scPathoQuant	1	1	9128	5178	1427	14	2509	0.8421	0.7823	32	1071	23
 uninfected	DVsc	PathogenTrack	1	1	11100	193	1	0	10906	0.9999	0.9948	54	54	54
 uninfected	DVsc	ViralTrack	1	1	11053	193	1	4	10855	0.9995	0.9747	54	55	54
 uninfected	DVsc	scPathoQuant	1	1	11100	164	30	2	10904	0.9971	0.8367	54	41	41
