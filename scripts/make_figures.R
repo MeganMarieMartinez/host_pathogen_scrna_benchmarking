@@ -132,3 +132,16 @@ ggsave("./results/figures/pt_confusion_matrix.png", plot = pt_cm, width = 20, he
 
 
 
+#### fitting linear models to check time complexity scaling ####
+runtime_fit_pt <- lm(elapsed_s ~ reads, data = plot_df %>% filter(tool == 'PathogenTrack'))
+runtime_fit_spq <- lm(elapsed_s ~ reads, data = plot_df %>% filter(tool == 'ScPathoQuant'))
+runtime_fit_vt <- lm(elapsed_s ~ reads, data = plot_df %>% filter(tool == 'ViralTrack'))
+runtime_fit_dvsc <- lm(elapsed_s ~ reads, data = plot_df %>% filter(tool == 'DVsc'))
+
+#### fitting linear models to check memory complexity scaling ####
+memory_fit_pt <- lm(max_rss_kb ~ reads, data = plot_df %>% filter(tool == 'PathogenTrack'))
+memory_fit_spq <- lm(max_rss_kb ~ reads, data = plot_df %>% filter(tool == 'ScPathoQuant'))
+memory_fit_vt <- lm(max_rss_kb ~ reads, data = plot_df %>% filter(tool == 'ViralTrack'))
+memory_fit_dvsc <- lm(max_rss_kb~ reads, data = plot_df %>% filter(tool == 'DVsc'))
+
+##### tables were made by hand by extracting the p-value and adjusted R-squared value from each linear model fit ####
