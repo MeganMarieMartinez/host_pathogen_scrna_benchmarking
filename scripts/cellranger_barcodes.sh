@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
+
+# ================================================================================================
+# cellranger_barcodes.sh - run Cell Ranger to get (1) the truth for scoring and (2) the cell list PathogenTrack needs
+# ================================================================================================
+
 set -euo pipefail
  
 SHARED=${SHARED:-/home/skyemegan}
-SRC=$SHARED/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0
-EGFP_DIR=$SHARED/egfp_ref # only used if SRC has no EGFP
+SRC=$SHARED/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0 # Cell Ranger human + HIV reference
+EGFP_DIR=$SHARED/egfp_ref # EGFP sequence files, only used if SRC has no EGFP already
 WORK=${WORK:-$HOME/cellranger_work}
 THREADS=${THREADS:-8}
 MEM=${MEM:-64}
@@ -11,7 +16,9 @@ CHEMISTRY=${CHEMISTRY:-SC3Pv2}
 WRAP=${WRAP:-$HOME/host_pathogen_scrna_benchmarking/scripts/time_wrapper.sh} # timing wrapper
 TAG=${TAG:-25M}
  
+# infected and uninfected samples 
 SAMPLES=(SRR6825024 SRR6825026)
+# folder name for each sample
 declare -A DIRS=(
   [SRR6825024]=${DIR_SRR6825024:-HIV_Infected_1_SRR6825024}
   [SRR6825026]=${DIR_SRR6825026:-HIV_Uninfected_1_SRR6825026}
@@ -29,23 +36,28 @@ log "WORK=$WORK THREADS=$THREADS MEM=${MEM}GB CHEMISTRY=$CHEMISTRY"
 [ -s "$SRC/genes/genes.gtf.gz" ] || die "Missing $SRC/genes/genes.gtf.gz"
  
 #### Step 1: Truth Reference ####
+# CR reference must contain HIV genome AND EGFP gene
 log "=== Step 1: Truth Reference ==="
 
 # Check if existing reference already annotates EGFP
 # Count GTF lines that contain it
 N_EGFP=$(zcat "$SRC/genes/genes.gtf.gz" | grep -ci egfp || true)
  
+# EGFP is already annotated, so use the reference as-is 
 if [ "$N_EGFP" -gt 0 ]; then
   REF=$SRC
   log "EGFP is annotated in $SRC ($N_EGFP GTF lines); using it as-is"
 
+# otherwise, build a new reference
 else
   REF=$WORK/ref_build/hg38_HIV_EGFP
 
   # When mkref finishes, reference.json is created
+  # so the existence of that file means the build is complete
   if [ -s "$REF/reference.json" ]; then
     log "Combined reference already built: $REF"
 
+  # we need EGFP FASTA (sequence) and GTF (annotation) files
   else
     [ -s "$EGFP_DIR/EGFP.fa" ] && [ -s "$EGFP_DIR/EGFP.gtf" ] \
       || die "No EGFP in $SRC and $EGFP_DIR/EGFP.fa / EGFP.gtf not found"
@@ -65,18 +77,22 @@ else
       rm -rf "$REF"
     fi
 
+    # genome_all.fa = human+HIV fasta followed by EGFP FASTA
+    # genes_all.gtf = human+HIV annotation followed by the EGFP annotation
     log "Concatenating human+HIV and EGFP FASTA/GTF"
     # Append EGFP sequence and annotation to human + HIV ones
     sed -e '$a\' "$SRC/fasta/genome.fa" > genome_all.fa     
     sed -e '$a\' "$EGFP_DIR/EGFP.fa" >> genome_all.fa
     zcat "$SRC/genes/genes.gtf.gz" | sed -e '$a\' > genes_all.gtf
     sed -e '$a\' "$EGFP_DIR/EGFP.gtf" >> genes_all.gtf
-    # 194 human contigs + 1 HIV + 1 EGFP
+    # count sequences
+    # expect 194 human contigs + 1 HIV + 1 EGFP = 196
+    # otherwise print a warning
     N_CONTIGS=$(grep -c '>' genome_all.fa)
     log "Combined FASTA has $N_CONTIGS contigs (expect 196: 194 human + HIV + EGFP)"
     [ "$N_CONTIGS" -eq 196 ] || log "WARNING: unexpected contig count, check EGFP.fa"
 
-    # mkref builds STAR genome index and packages reference
+    # build the reference with cellranger mkref
     log "cellranger mkref starting"
     STAGE=cellranger_mkref THREADS="$THREADS" bash "$WRAP" CellRanger hg38_HIV_EGFP \
       cellranger mkref --genome=hg38_HIV_EGFP --fasta=genome_all.fa --genes=genes_all.gtf \
@@ -86,10 +102,11 @@ else
     cut -f1,2 "$REF/fasta/genome.fa.fai" | tail -3
   fi
 fi
+# REF is the reference to count against
 log "Reference for counting: $REF"
  
 #### Step 2: FASTQ Prep ####
-#CellRanger expects format: <sample>_S<sample#>_L<lane>_R<read>_001.fastq.gz
+# CellRanger expects format: <sample>_S<sample#>_L<lane>_R<read>_001.fastq.gz
 
 log "=== Step 2: FASTQ prep ==="
 
@@ -97,9 +114,13 @@ FQ=$WORK/fastq_${TAG} # one folder per slice size
 mkdir -p "$FQ"
 GZ=$(command -v pigz || command -v gzip)
 
+# repeat for each sample
+# s = SRR id
 for s in "${SAMPLES[@]}"; do
   dir=$SHARED/${DIRS[$s]}
 
+  # R1 = barcode+UMI read
+  # R2 = RNA read
   for r in 1 2; do
     in=$dir/${s}_${TAG}_${r}.fastq
     out=$FQ/${s}_S1_L001_R${r}_001.fastq.gz
@@ -120,7 +141,9 @@ done
 log "FASTQ prep done (elapsed ${SECONDS}s)"
  
 #### Step 3: CellRanger Count ####
-# turns raw reads into a cell x gene count matrix
+# cellranger count aligns the reads to the reference, calls cells,
+# and counts UMIS per gene, per cell
+# creating a cell x gene table
 log "=== Step 3: cellranger count ==="
 
 mkdir -p "$WORK/runs_truth"
@@ -130,6 +153,7 @@ for s in "${SAMPLES[@]}"; do
   id=$s-$TAG
 
   # A completed run creates barcodes.tsv.gz
+  # If it exists, skip the sample
   if [ -s "$id/outs/filtered_feature_bc_matrix/barcodes.tsv.gz" ]; then
     log "[$id] already finished, skipping"
     continue
@@ -142,7 +166,7 @@ for s in "${SAMPLES[@]}"; do
   # --fastqs      folder with the FASTQs for BOTH samples
   # --chemistry   barcode/UMI layout
   # --localcores/--localmem  resource usage
-  # --create-bam  also write the alignments
+  # --create-bam  also keep the alignments (BAM files)
   STAGE=cellranger_count THREADS="$THREADS" bash "$WRAP" CellRanger "$id" \
     cellranger count --id="$id" --sample="$s" \
     --transcriptome="$REF" --fastqs="$FQ" \
@@ -155,12 +179,13 @@ done
  
 #### Step 4: Barcode Lists ####
 # Used for PathogenTrack
+# write the list of cells that Cell Ranger kept
 log "=== Step 4: Barcode Lists ==="
 
 for s in "${SAMPLES[@]}"; do
   bc=$WORK/barcodes_${s}-${TAG}.tsv
   zcat "$WORK/runs_truth/$s-$TAG/outs/filtered_feature_bc_matrix/barcodes.tsv.gz" \
-    | sed 's/-1$//' > "$bc"
+    | sed 's/-1$//' > "$bc"   # remove the '-1'that CR adds to the end of each barcode
   log "$bc: $(wc -l < "$bc") barcodes" # Number of cells CellRanger called
 
   # Check reference worked: EGFP should appear as a row in features.tsv.gz 
