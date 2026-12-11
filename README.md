@@ -41,7 +41,7 @@ dvsc_changes.patch         edits to upstream DVsc (see docs/DVsc_README.md)
 | Human + HIV-1 pNL4-3 reference | `refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0`. Built with cellranger mkref (cellranger-10.1.0). It combines the human GRCh38 genome from 10x refdata-gex-GRCh38-2024-A and its annotation with the HIV-1 pNL4-3 contig and annotation from the scPathoQuant test set (data/hiv_genome/).|
 | EGFP FASTA/GTF | `data/EGFP.fa` and `EGFP.gtf` See below for details. |
 
-The EGFP files are the standard EGFP coding sequence from pEGFP-N1 plus an annotation file:
+The EGFP files are the standard EGFP coding sequence from pEGFP-N1 plus an annotation file. SEQ is the 720-base EGFP coding sequence on one line (the sequence in data/EGFP.fa); the repository already contains the finished files, so you only need this to regenerate them:
 
 ```bash
 printf '>EGFP\n%s\n' "$SEQ" | fold -w 60 > EGFP.fa
