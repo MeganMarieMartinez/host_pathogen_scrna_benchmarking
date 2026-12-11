@@ -18,7 +18,6 @@ The RNA-seq data comes from Bradley et al. 2018, using HIV-infected and uninfect
 
 ```
 README.md                  this file
-data/datasets.tsv          candidate datasets and the metadata used to choose them
 data/hiv_genome/           HIV-1 pNL4-3 FASTA (pNL4-3renamed_HIVonly.fa) and GTF used by scPathoQuant and Viral-Track
 data/raw/                  a 200,000-read-pair example FASTQ pair (R1 and R2) of SRR6825024, for quick tests
 data/viraltrack_files/     Viral-Track annotation file, plus parameter and target files for the 25M runs
@@ -38,9 +37,20 @@ dvsc_changes.patch         edits to upstream DVsc (see docs/DVsc_README.md)
 | HIV scRNA-seq reads                                                    | Bradley et al. 2018, [SRP134859](https://www.ncbi.nlm.nih.gov/sra?term=SRP134859) / BioProject [PRJNA437838](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA437838). Infected donor 1 = [SRR6825024](https://www.ncbi.nlm.nih.gov/sra/SRR6825024), uninfected donor 1 = [SRR6825026](https://www.ncbi.nlm.nih.gov/sra/SRR6825026)                                                                                                                               |
 | Human reference (PathogenTrack STAR index, host Cell Ranger baseline)  | 10x `refdata-gex-GRCh38-2024-A`, [10x downloads](https://www.10xgenomics.com/support/software/cell-ranger/downloads#reference-downloads)                                                                                                                                                                                                                                                                                                                      |
 | NCBI taxonomy for Kraken2                                              | [taxdump.tar.gz](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz)                                                                                                                                                                                                                                                                                                                                                                                    |
-| Human + HIV-1 pNL4-3 reference (truth, DVsc indexes, Kraken2 database) | `refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0`, a Cell Ranger-format reference (194 human contigs plus the `HIV-1_pNL4-3` contig, 9,573 bp). This is the reference name used by the scPathoQuant authors for the same Bradley et al. data ([Whitmore et al. 2024](https://doi.org/10.1093/bioinformatics/btae145). File kept on the shared server under `ref_genomes_w_pathogen/` |
-| EGFP FASTA/GTF added to that reference | `data/egfp_ref/EGFP.fa` and `EGFP.gtf`: the 720-base EGFP coding sequence from pEGFP-N1 (GenBank U55762) as its own contig, with a one-gene, one-transcript, one-exon annotation, so that Cell Ranger reports EGFP counts per cell. `scripts/cellranger_barcodes.sh` checks whether the reference already annotates EGFP; if not, it appends these files and builds `hg38_HIV_EGFP` with `cellranger mkref` (196 contigs: 194 human + HIV + EGFP). |
+| Human + HIV-1 pNL4-3 reference (truth, DVsc indexes, Kraken2 database) | `refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0`. This is the reference name used by the scPathoQuant authors for the same Bradley et al. data ([Whitmore et al. 2024](https://doi.org/10.1093/bioinformatics/btae145). |
+| EGFP FASTA/GTF | `data/EGFP.fa` and `EGFP.gtf` See below for details. |
 
+The EGFP files are the standard EGFP coding sequence from pEGFP-N1 plus an annotation file:
+
+```bash
+printf '>EGFP\n%s\n' "$SEQ" | fold -w 60 > EGFP.fa
+LEN=$(awk '!/^>/{n+=length($0)} END{print n}' EGFP.fa)      # expect 720
+ATTR='gene_id "EGFP"; gene_version "1"; gene_name "EGFP"; gene_source "custom"; gene_biotype "protein_coding";'
+TATTR="$ATTR transcript_id \"EGFP\"; transcript_version \"1\"; transcript_name \"EGFP\"; transcript_source \"custom\"; transcript_biotype \"protein_coding\";"
+{ printf 'EGFP\tcustom\tgene\t1\t%s\t.\t+\t.\t%s\n' "$LEN" "$ATTR"
+  printf 'EGFP\tcustom\ttranscript\t1\t%s\t.\t+\t.\t%s\n' "$LEN" "$TATTR"
+  printf 'EGFP\tcustom\texon\t1\t%s\t.\t+\t.\t%s exon_number "1"; exon_id "EGFP.1"; exon_version "1";\n' "$LEN" "$TATTR"; } > EGFP.gtf
+```
 
 Chemistry: 10x v2. Read 1 is 26 bp (16 bp cell barcode + 10 bp UMI); read 2 is 98 bp cDNA.
 ## Downloading and Subsampling
