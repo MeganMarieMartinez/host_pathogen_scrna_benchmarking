@@ -8,7 +8,7 @@ set -euo pipefail
  
 SHARED=${SHARED:-/home/skyemegan}
 SRC=$SHARED/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0 # Cell Ranger human + HIV reference
-EGFP_DIR=$SHARED/egfp_ref # EGFP sequence files, only used if SRC has no EGFP already
+EGFP_DIR=${EGFP_DIR:-$HOME/host_pathogen_scrna_benchmarking/data} # EGFP sequence files (in this repo), only used if SRC has no EGFP already
 WORK=${WORK:-$HOME/cellranger_work}
 THREADS=${THREADS:-8}
 MEM=${MEM:-64}
