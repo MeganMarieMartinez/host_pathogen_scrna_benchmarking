@@ -301,6 +301,9 @@ Large files (FASTQ slices, references, etc.) are in a shared server folder, `SHA
 
 The Viral-Track files still contain the absolute paths of the original 25M runs. Edit them before running elsewhere.
 
+## Figure Reproduction
+All code to reproduce individual confusion matricies in figure 1, graphs for figure 2 and 3, and analysis to create tables 1 and 2 can be found in ```scripts/make_figures.R```.
+
 **The following were done by hand and not using a script:**
 - Downloading Cell Ranger and the 10x human reference.
 - Obtaining the human + HIV reference and the EGFP FASTA/GTF (see "Data Sources").
