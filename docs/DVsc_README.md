@@ -59,7 +59,7 @@ bash scripts/update_dvsc_anno.sh
 ````
 # Changes made to upstream DVsc
 
-The following edits were made to DVsc's` analysis.snake`file and saved as`dvsc_changes.patch`. The patch also rewrites the paths in DVsc's example` test.config`;` run_dvsc.sh `does not use that file (it writes its own config per sample). 
+The following edits were made to DVsc's `analysis.snake` file and saved as `dvsc_changes.patch`. The patch also rewrites the paths in DVsc's example` test.config`;` run_dvsc.sh `does not use that file (it writes its own config per sample). 
 
 1. `qc` **rule: declare `count_ref.txt` as an input.** `src/qc.py` reads `<sample>/count_ref.txt`, which is produced by `bamdeal`, but the rule did not list it. Snakemake therefore started `qc` at the same time as the alignment, and it crashed with `FileNotFoundError: mini/count_ref.txt`. Adding the input makes `qc` wait for `bamdeal`.
 2. **`alignment_hisat2` rule: `-P {params.threads}` → `-p {params.threads}`.**
