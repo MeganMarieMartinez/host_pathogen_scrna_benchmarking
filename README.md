@@ -64,9 +64,9 @@ Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_sli
 | ------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | DVsc          | commit `16e60b5eac7a469f80bed91308b99440613ae380` + `dvsc_changes.patch` | https://github.com/madisonglad/DVsc                                |
 | PathogenTrack | 0.2.3 (PyPI)                                                             | https://github.com/ncrna/PathogenTrack                             |
-| scPathoQuant  | 1.0		                                                               | https://github.com/galelab/scPathoQuant                            |
-| Viral-Track   | 1.0		                                                               | https://github.com/PierreBSC/Viral-Track                           |
-| Cell Ranger   | 10.1.0										                           | https://www.10xgenomics.com/support/software/cell-ranger/downloads |
+| scPathoQuant  | 1.0                                                                      | https://github.com/galelab/scPathoQuant                            |
+| Viral-Track   | 1.0                                                                      | https://github.com/PierreBSC/Viral-Track                           |
+| Cell Ranger   | 10.1.0                                                                   | https://www.10xgenomics.com/support/software/cell-ranger/downloads |
 | STAR          | 2.7.10b                                                                  | https://github.com/alexdobin/STAR                                  |
 | Kraken2       | 2.1.3                                                                    | https://github.com/DerrickWood/kraken2                             |
 | fastp         | 0.22.0                                                                   | https://github.com/OpenGene/fastp                                  |
@@ -76,7 +76,11 @@ Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_sli
 | UMI-tools     | 1.1.0                                                                    | https://github.com/CGATOxford/UMI-tools                            |
 | seqtk         | 1.4-r122                                                                 | https://github.com/lh3/seqtk                                       |
 | SRA Toolkit   | 3.0.3                                                                    | https://github.com/ncbi/sra-tools                                  |
-| R with tidyverse   | x.y.z                                                                    | example.com                                 |
+| R             | 4.5.3                                                                    | example.com                                                        |
+| tidyverse     | 2.0.0                                                                    |                                                                    |
+| ggplot2       | 4.0.5                                                                    |                                                                    |
+| dplyr         | 1.2.1                                                                    |                                                                    |
+| readr         | 2.2.0                                                                    |                                                                    |
 
 # Installation Guides
 
