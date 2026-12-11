@@ -10,14 +10,7 @@ HG=${HG:-/home/skyemegan/ref_genomes_w_pathogen/refdata-cellranger-hg38-pEGFP-N1
 HIV_CONTIG='HIV-1_pNL4-3' # name of HIV sequence inside the FASTA
 DVSC_ID='NC_pNL43' # new name for DVsc
 THREADS=8
-FQ="$HOME/dvsc_work/preproc/HIV_inf1_R2_extracted.fastq.gz"   # output from preprocess_umi_tools.sh, used for final alignment
- 
-mkdir -p "$REFDIR"
-cd "$REFDIR"
- 
-#load conda environment
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate dvsc
+FQ=${FQ:-$HOME/dvsc_work/preproc_25M_rep1/HIV_inf1_25M_R2_extracted.fastq.gz}   # output from preprocess_umi_tools.sh (run_dvsc.sh makes it), used for the final alignment test
 
 #### Split FASTA file into Human only + HIV ####
 grep 'HIV' $HG.fai # shows contig name + length
