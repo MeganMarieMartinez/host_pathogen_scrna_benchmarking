@@ -39,11 +39,11 @@ export PATH=$(conda info --base)/envs/umitools/bin:$PATH
 ```
 # Running PathogenTrack on the HIV data
 
-The workflow has four steps (1 to 4 below). Each is a script in` scripts/`and writes timing rows to`results/timing.tsv`. Run them from the repository root.
+The workflow has four steps (1 to 4 below). Each is a script in `scripts/` and writes timing rows to `results/timing.tsv`. Run them from the repository root.
 
 **Inputs needed before starting:**
-- The 25M FASTQ slices (`scripts/download.sh`; the 10M and 5M slices come from` scripts/make_slices.sh`, see step 1)
-- The human reference` refdata-gex-GRCh38-2024-A`
+- The 25M FASTQ slices (`scripts/download.sh`; the 10M and 5M slices come from `scripts/make_slices.sh`, see step 1)
+- The human reference `refdata-gex-GRCh38-2024-A`
 - The HIV contig from the human + HIV reference (see the main README for the sources).
 ### 1. Cell barcode lists and renamed FASTQs (Cell Ranger)
 
