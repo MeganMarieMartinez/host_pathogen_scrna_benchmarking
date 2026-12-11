@@ -28,7 +28,6 @@ scripts/                   every script used for the results (see "Reproducing t
 results/timing.tsv         run time and memory of every timed step
 results/scoring/           truth tables, per-tool call tables, scores, call-threshold sweep, tool agreement
 results/figures/           figures made by scripts/make_figures.R (paper Figures 1 to 3)
-results/supplementary/     re-run notes and alternative timings that are not part of the main results
 dvsc_changes.patch         edits to upstream DVsc (see docs/DVsc_README.md)
 ```
 
@@ -276,9 +275,6 @@ Stages that are **setup or preprocessing costs** are reported separately from th
 
 The six PNGs written by `scripts/make_figures.R`: the four confusion matrices (paper Figure 1 panels), `time_complexity.png` (Figure 2) and `memory_complexity.png` (Figure 3).
 
-### `results/supplementary/`
-
-Notes and alternative measurements that are **not** read by `make_figures.R` and do not change the committed figures or `results/timing.tsv` (see "Known Limitations of the Committed Results"). See `results/supplementary/README.md`.
 # Reproducibility Notes
 
 - **Random seeds:** read slicing is random. `scripts/download.sh` uses `seqtk sample -s <100 + chunk index>` (the same seed for both mates), and `scripts/make_slices.sh` uses `seqtk sample -s 100` (`SEED`).
