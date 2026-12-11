@@ -1,7 +1,9 @@
 # Benchmarking Pathogen Detection Tools for Single-Cell RNA-Seq Data
 
 Skye La Rosa & Megan Martinez
+
 BIOI 500 | Dr. Heather Wheeler | Loyola University Chicago
+
 ## Overview
 
 This project aims to benchmark four tools that detect and quantify pathogen reads in 10x single-cell RNA-seq data. We compare them on accuracy (sensitivity and false-positive rate), run time, and peak memory.
