@@ -1,7 +1,7 @@
 # install.packages('tidyverse')
 # install.packages('ggplot2')
 # install.packages('readr')
-# install.packages('dplyr)
+# install.packages('dplyr')
 
 library(tidyverse)
 library(ggplot2)
@@ -72,7 +72,7 @@ tool_run <- c('dvsc_snakemake','scpathoquant_run','viraltrack_scanning','viraltr
 # creating a column for reads (int) to be used for plotting
 subset_runs <- times %>% filter(dataset %in% read_subsets & stage %in% tool_run) %>% mutate(reads = case_when(str_ends(dataset, "25M") ~ 25, str_ends(dataset, "10M") ~ 10, str_ends(dataset, "5M") ~ 5))
 
-# since viral track was split into two parts, summing those times and max_rss_kb together
+# since viral track was split into two parts, its times are summed and its peak memory (max_rss_kb) is the max of the two parts
 viraltrack_total <- subset_runs %>%
   filter(tool == "ViralTrack",
          stage %in% c("viraltrack_scanning", "viraltrack_demux")) %>%
