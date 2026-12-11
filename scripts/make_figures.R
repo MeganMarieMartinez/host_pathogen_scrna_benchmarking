@@ -115,7 +115,7 @@ time_plot
 # plotting space complexity
 space_plot <- ggplot(
   plot_df,
-  aes(x = reads, y = max_rss_kb / 1024^2, # making it into GB
+  aes(x = reads, y = max_rss_kb / 1024^2, # making it into GiB
     color = tool,
     linetype = infection_status,
     group = interaction(tool, infection_status))) +
@@ -125,7 +125,7 @@ space_plot <- ggplot(
   labs(
     title = 'Memory Complexity by Tool',
     x = "Number of reads (millions)",
-    y = "Maximum memory usage (GB)",
+    y = "Maximum memory usage (GiB)",
     color = "Tool",
     linetype = "Dataset"
   ) +
