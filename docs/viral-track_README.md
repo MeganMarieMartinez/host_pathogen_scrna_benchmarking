@@ -61,7 +61,7 @@ Load_stringtie_module=FALSE
 Minimal_read_mapped=50
 ```
 
-The parameter files used for the 25M runs are in ```data/viraltrack_files```. They contain absolute paths from the original run; the STAR index and annotation file paths are in the same place), so edit `Output_directory`, `Index_genome` and `Viral_annotation_file` before reusing them. The runs used `N_thread=8` and `Minimal_read_mapped=50`. Parameter and target files for the 10M and 5M runs are not in the repository.
+The parameter files used for the 25M runs are in `data/viraltrack_files`. They contain absolute paths from the original run; the STAR index and annotation file paths are in the same place, so edit `Output_directory`, `Index_genome` and `Viral_annotation_file` before reusing them. The runs used `N_thread=8` and `Minimal_read_mapped=50`. Parameter and target files for the 10M and 5M runs are not in the repository.
 ### Target file
 
 Viral-Track requires a target file including the path of each reverse read resulting from the UMI tools preprocessing.
