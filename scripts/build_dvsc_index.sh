@@ -12,6 +12,13 @@ DVSC_ID='NC_pNL43' # new name for DVsc
 THREADS=8
 FQ=${FQ:-$HOME/dvsc_work/preproc_25M_rep1/HIV_inf1_25M_R2_extracted.fastq.gz}   # output from preprocess_umi_tools.sh (run_dvsc.sh makes it), used for the final alignment test
 
+mkdir -p "$REFDIR"
+cd "$REFDIR"
+ 
+#load conda environment
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate dvsc
+
 #### Split FASTA file into Human only + HIV ####
 grep 'HIV' $HG.fai # shows contig name + length
 # keep the contig names, remove the HIV name
