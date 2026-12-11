@@ -5,7 +5,7 @@ Skye La Rosa & Megan Martinez
 
 This project aims to benchmark four tools that detect and quantify pathogen reads in 10x single-cell RNA-seq data. We compare them on accuracy (sensitivity and false-positive rate), run time, and peak memory.
 
-The RNA-seq data comes from Bradley et al. 2018, using HIV-infected and uninfected CD4 T cells (infected donor 1 = SRR6825024, uninfected donor 1 = SRR6825026), subsampled to 25 million read pairs each. 
+The RNA-seq data comes from Bradley et al. 2018, using HIV-infected and uninfected CD4 T cells (infected donor 1 = SRR6825024, uninfected donor 1 = SRR6825026). Each sample was subsampled to 25 million read pairs, and smaller 10 million and 5 million read-pair slices were sampled from those to test how run time and memory scale. Accuracy in the paper is reported at 25M; scores for all three depths are in `results/scoring/`.
 
 | Tool | Approach in one line | Run by | Docs |
 | --- | --- | --- | --- |
@@ -19,25 +19,28 @@ The RNA-seq data comes from Bradley et al. 2018, using HIV-infected and uninfect
 ```
 README.md                  this file
 data/datasets.tsv          candidate datasets and the metadata used to choose them
-data/raw/                  two 200,000-read-pair example FASTQs (install/usage test input only)
-data/viraltrack_files/     Viral-Track parameter and target files for the 25M runs
+data/hiv_genome/           HIV-1 pNL4-3 FASTA (pNL4-3renamed_HIVonly.fa) and GTF used by scPathoQuant and Viral-Track
+data/raw/                  a 200,000-read-pair example FASTQ pair (R1 and R2) of SRR6825024, for quick tests
+data/viraltrack_files/     Viral-Track annotation file, plus parameter and target files for the 25M runs
 docs/                      one README per tool, plus cellranger_preprocessing.md
-envs/                      exported conda environments (one per tool)
-scripts/                   every script used for the results (see "Reproducing the Analysis")
+envs/                      exported conda environments (one per tool, plus download and r-figures)
+scripts/                   every script used for the results (see "Reproducing the Results")
 results/timing.tsv         run time and memory of every timed step
 results/scoring/           truth tables, per-tool call tables, scores, call-threshold sweep, tool agreement
-dvsc_changes.patch         edits to upstream DVsc's analysis.snake (see docs/DVsc_README.md)
+results/figures/           figures made by scripts/make_figures.R (paper Figures 1 to 3)
+results/supplementary/     re-run notes and alternative timings that are not part of the main results
+dvsc_changes.patch         edits to upstream DVsc (see docs/DVsc_README.md)
 ```
 
 # Data Sources
 
-| Data                                                                   | Source                                                                                                                                                                                                                                                                                                                          |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HIV scRNA-seq reads                                                    | Bradley et al. 2018, [SRP134859](https://www.ncbi.nlm.nih.gov/sra?term=SRP134859) / BioProject [PRJNA437838](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA437838). Infected donor 1 = [SRR6825024](https://www.ncbi.nlm.nih.gov/sra/SRR6825024), uninfected donor 1 = [SRR6825026](https://www.ncbi.nlm.nih.gov/sra/SRR6825026) |
-| Human reference (PathogenTrack STAR index, host Cell Ranger baseline)  | 10x `refdata-gex-GRCh38-2024-A`, [10x downloads](https://www.10xgenomics.com/support/software/cell-ranger/downloads#reference-downloads)                                                                                                                                                                                        |
-| Human + HIV-1 pNL4-3 reference (truth, DVsc indexes, Kraken2 database) | `refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0` <!-- TODO: say where this came from (scPathoQuant authors? a download link?) -->                                                                                                                                                                                     |
-| EGFP FASTA/GTF added to that reference                                 | `egfp_ref/EGFP.fa`, `EGFP.gtf` <!-- TODO: say how these were made -->                                                                                                                                                                                                                                                           |
-| NCBI taxonomy for Kraken2                                              | [taxdump.tar.gz](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz)                                                                                                                                                                                                                                                      |
+| Data                                                                   | Source                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HIV scRNA-seq reads                                                    | Bradley et al. 2018, [SRP134859](https://www.ncbi.nlm.nih.gov/sra?term=SRP134859) / BioProject [PRJNA437838](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA437838). Infected donor 1 = [SRR6825024](https://www.ncbi.nlm.nih.gov/sra/SRR6825024), uninfected donor 1 = [SRR6825026](https://www.ncbi.nlm.nih.gov/sra/SRR6825026)                                                                                                                               |
+| Human reference (PathogenTrack STAR index, host Cell Ranger baseline)  | 10x `refdata-gex-GRCh38-2024-A`, [10x downloads](https://www.10xgenomics.com/support/software/cell-ranger/downloads#reference-downloads)                                                                                                                                                                                                                                                                                                                      |
+| Human + HIV-1 pNL4-3 reference (truth, DVsc indexes, Kraken2 database) | `refdata-cellranger-hg38-pEGFP-N1-HIVpNL4-3_HIVonly-4.0.0`, a Cell Ranger-format reference (194 human contigs plus the `HIV-1_pNL4-3` contig). Kept on the shared server under `ref_genomes_w_pathogen/`. Obtained from [FILL IN: who provided it, or the download link]                                                                                                                                                                                      |
+| EGFP FASTA/GTF added to that reference                                 | `egfp_ref/EGFP.fa`, `EGFP.gtf`. The HIV clone used by Bradley et al. carries an eGFP gene, so the truth reference must contain EGFP as well as the HIV contig. [FILL IN: how these two files were made, for example the EGFP sequence source]. `scripts/cellranger_barcodes.sh` checks whether the reference already annotates EGFP; if not, it appends these files and builds `hg38_HIV_EGFP` with `cellranger mkref` (196 contigs: 194 human + HIV + EGFP). |
+| NCBI taxonomy for Kraken2                                              | [taxdump.tar.gz](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz)                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Chemistry: 10x v2. Read 1 is 26 bp (16 bp cell barcode + 10 bp UMI); read 2 is 98 bp cDNA.
 ## Downloading and Subsampling
@@ -54,51 +57,51 @@ The infected and uninfected slices are made the same way. Parameters can be chan
 > [!NOTE]
 > The slices were generated with the system SRA tools (`prefetch` 3.0.3) and seqtk 1.5; `envs/download.yml` provides sra-tools 3.4.1 and seqtk 1.5.
 
-`scripts/make_slices.sh` makes 10M and 5M read-pair slices by sampling **from the 25M slice**
-(10M from 25M, then 5M from 10M, `seqtk sample -s 100` on both mates). It also gzips them into
-Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/` `scripts/make_slices.sh` makes 10M and 5M read-pair slices by sampling **from the 25M slice** (10M from 25M, then 5M from 10M, `seqtk sample -s 100` on both mates) and gzips them into Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/`. Each depth gets its own Cell Ranger run, which gives that depth's truth and PathogenTrack cell list: `TAG=10M bash scripts/cellranger_barcodes.sh`, then `TAG=5M bash scripts/cellranger_barcodes.sh`. The 10M and 5M depths do not reuse the 25M cell list.
+`scripts/make_slices.sh` makes the 10M and 5M read-pair slices by sampling **from the 25M slice** (10M from 25M, then 5M from 10M, `seqtk sample -s 100` on both mates) and gzips them into Cell Ranger-style names under `~/cellranger_work/fastq_<TAG>/`. It needs the 25M Cell Ranger run first (it stops if `barcodes_<SRR>-25M.tsv` is missing). Each depth then gets its own Cell Ranger run, which gives that depth's truth and PathogenTrack cell list: `TAG=10M bash scripts/cellranger_barcodes.sh`, then `TAG=5M bash scripts/cellranger_barcodes.sh`. The 10M and 5M depths do not reuse the 25M cell list.
 
 # Software
 
-| Software      | Version                                                                  | Source                                                             |
-| ------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| DVsc          | commit `16e60b5eac7a469f80bed91308b99440613ae380` + `dvsc_changes.patch` | https://github.com/madisonglad/DVsc                                |
-| PathogenTrack | 0.2.3 (PyPI)                                                             | https://github.com/ncrna/PathogenTrack                             |
-| scPathoQuant  | 1.0                                                                      | https://github.com/galelab/scPathoQuant                            |
-| Viral-Track   | 1.0                                                                      | https://github.com/PierreBSC/Viral-Track                           |
-| Cell Ranger   | 10.1.0                                                                   | https://www.10xgenomics.com/support/software/cell-ranger/downloads |
-| STAR          | 2.7.10b                                                                  | https://github.com/alexdobin/STAR                                  |
-| Kraken2       | 2.1.3                                                                    | https://github.com/DerrickWood/kraken2                             |
-| fastp         | 0.22.0                                                                   | https://github.com/OpenGene/fastp                                  |
-| HISAT2        | 2.2.3                                                                    | https://daehwankimlab.github.io/hisat2/                            |
-| samtools      | 1.21                                                                     | https://www.htslib.org/                                            |
-| Snakemake     | 9.27.0                                                                   | https://snakemake.github.io/                                       |
-| UMI-tools     | 1.1.0                                                                    | https://github.com/CGATOxford/UMI-tools                            |
-| seqtk         | 1.4-r122                                                                 | https://github.com/lh3/seqtk                                       |
-| SRA Toolkit   | 3.0.3                                                                    | https://github.com/ncbi/sra-tools                                  |
-| R             | 4.5.3                                                                    | example.com                                                        |
-| tidyverse     | 2.0.0                                                                    |                                                                    |
-| ggplot2       | 4.0.5                                                                    |                                                                    |
-| dplyr         | 1.2.1                                                                    |                                                                    |
-| readr         | 2.2.0                                                                    |                                                                    |
-
+| Software      | Version                                                                     | Source                                                             |
+| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| DVsc          | commit `16e60b5eac7a469f80bed91308b99440613ae380` + `dvsc_changes.patch`    | https://github.com/madisonglad/DVsc                                |
+| PathogenTrack | 0.2.3 (PyPI)                                                                | https://github.com/ncrna/PathogenTrack                             |
+| scPathoQuant  | commit `0cf9958`                                                            | https://github.com/galelab/scPathoQuant                            |
+| Viral-Track   | 1.0                                                                         | https://github.com/PierreBSC/Viral-Track                           |
+| Cell Ranger   | 10.1.0                                                                      | https://www.10xgenomics.com/support/software/cell-ranger/downloads |
+| STAR          | 2.7.10b                                                                     | https://github.com/alexdobin/STAR                                  |
+| Kraken2       | 2.1.3                                                                       | https://github.com/DerrickWood/kraken2                             |
+| fastp         | 0.22.0                                                                      | https://github.com/OpenGene/fastp                                  |
+| HISAT2        | 2.2.3                                                                       | https://daehwankimlab.github.io/hisat2/                            |
+| samtools      | 1.21 (`dvsc` env); 1.24 (`viral-track` env)                                 | https://www.htslib.org/                                            |
+| StringTie     | 2.1.7 (`dvsc` env); 3.0.3 (`viral-track` env)                               | https://github.com/gpertea/stringtie                               |
+| Snakemake     | 9.27.0                                                                      | https://snakemake.github.io/                                       |
+| UMI-tools     | 1.1.0 (`umitools` env); 1.1.6 (`viral-track` env)                           | https://github.com/CGATOxford/UMI-tools                            |
+| BBMap         | 38.90 (`envs/scpathoquant.yml`)                                             | https://sourceforge.net/projects/bbmap/                            |
+| HTSeq         | 2.0.5 (`envs/scpathoquant.yml`)                                             | https://github.com/htseq/htseq                                     |
+| seqtk         | 1.5                                                                         | https://github.com/lh3/seqtk                                       |
+| SRA Toolkit   | 3.0.3 (used for the slices; `envs/download.yml` has 3.4.1)                  | https://github.com/ncbi/sra-tools                                  |
+| Python        | 3.11.9 (`dvsc`, `pathogentrack`); 3.6.15 (`umitools`); 3.12 (`viral-track`) | https://www.python.org/                                            |
+| R             | 4.5.3 (`r-figures` env); 4.3.3 (`viral-track` env)                          | https://www.r-project.org/                                         |
+| tidyverse     | 2.0.0                                                                       | https://www.tidyverse.org/                                         |
+| ggplot2       | 4.0.5                                                                       | https://ggplot2.tidyverse.org/                                     |
+| dplyr         | 1.2.1                                                                       | https://dplyr.tidyverse.org/                                       |
+| readr         | 2.2.0                                                                       | https://readr.tidyverse.org/                                       |
 # Installation Guides
 
-1. **Clone the repo and create conda environments.** Separate conda environments were used for different tools. The environments used were exported using `scripts/export_envs.sh` and can easily be recreated:
+1. **Clone the repo and create conda environments.** Clone it into your home folder (the scripts default to `~/host_pathogen_scrna_benchmarking`; override with `WRAP`, `SCRIPTS` or `RESULTS_DIR`). Separate conda environments were used for different tools. The environments used were exported using `scripts/export_envs.sh` and can easily be recreated:
 
-```bash
-git clone https://github.com/MeganMarieMartinez/host_pathogen_scrna_benchmarking.git
-cd host_pathogen_scrna_benchmarking
-conda env create -f envs/download.yml
-conda env create -f envs/dvsc.yml
-conda env create -f envs/umitools.yml
-conda env create -f envs/pathogentrack.yml
-conda env create -f envs/viral-track.yml
-```
+````bash
+git clone https://github.com/MeganMarieMartinez/host_pathogen_scrna_benchmarking.git ~/host_pathogen_scrna_benchmarking
+cd ~/host_pathogen_scrna_benchmarking
+conda env create -f envs/download.yml      # SRA Toolkit and seqtk (download.sh, make_slices.sh)
+conda env create -f envs/dvsc.yml          # DVsc, plus pandas for hiv_counts.py
+conda env create -f envs/umitools.yml      # UMI-tools (Python 3.6)
+conda env create -f envs/pathogentrack.yml # PathogenTrack, STAR, Kraken2, fastp
+conda env create -f envs/viral-track.yml   # Viral-Track (R, STAR, StringTie, samtools, UMI-tools)
+conda env create -f envs/r-figures.yml     # R and tidyverse, only needed for scripts/make_figures.R
+````
 > [!NOTE] 
-> scPathoQuant is installed from its own repository: see 'docs/scpathoquant_README.md'
-
-
+> scPathoQuant is installed from its own repository: see `docs/scpathoquant_README.md`. `envs/scpathoquant.yml` is a dependency list only (it does not install the `scpathoquant` command).
 
 2. **Install Cell Ranger.** See `docs/cellranger_preprocessing.md` for a more in-depth guide.
 3. **Install the data tools.** `scripts/download.sh` needs `prefetch`, `srapath`, `sra-stat`, `fastq-dump` and `seqtk` on the `PATH`.  Create the environment with `conda env create -f envs/download.yml` and run `conda activate download` before running it.
@@ -108,6 +111,21 @@ conda env create -f envs/viral-track.yml
 	- **PathogenTrack**: `docs/PathogenTrack_README.md`
 	- **scPathoQuant**: `docs/scpathoquant_README.md`
 	- **Viral-Track**: `docs/viral-track_README.md`
+
+# Reproducing the Results
+
+Run the steps in this order. Every timed step goes through `scripts/time_wrapper.sh`, which appends a row to `results/timing.tsv`. Details for each tool are in `docs/`.
+
+| Step | What                                                                                          | How                                                                                                                                                                                                                                       |
+| ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Create the conda environments and install Cell Ranger                                         | "Installation Guides" above                                                                                                                                                                                                               |
+| 2    | Download the reads and make the 25M slices                                                    | `scripts/download.sh`                                                                                                                                                                                                                     |
+| 3    | Cell Ranger on the 25M slices: truth reference, truth counts and the PathogenTrack cell lists | `bash scripts/cellranger_barcodes.sh`                                                                                                                                                                                                     |
+| 4    | Make the 10M and 5M slices (needs step 3), then run Cell Ranger on each                       | `bash scripts/make_slices.sh`, then `TAG=10M bash scripts/cellranger_barcodes.sh` and `TAG=5M bash scripts/cellranger_barcodes.sh`                                                                                                        |
+| 5    | Run each tool at each depth                                                                   | DVsc: `docs/DVsc_README.md`; PathogenTrack: `docs/PathogenTrack_README.md`; scPathoQuant: `docs/scpathoquant_README.md`; Viral-Track: `docs/viral-track_README.md` (scPathoQuant also needs a human-only Cell Ranger run, see its README) |
+| 6    | Turn every tool's output into one table per sample and depth                                  | `scripts/hiv_counts.py` (below)                                                                                                                                                                                                           |
+| 7    | Scores and tool agreement                                                                     | `scripts/score_calls.py` and `scripts/tool_agreement.py` (below)                                                                                                                                                                          |
+| 8    | Figures                                                                                       | `conda activate r-figures`, then `Rscript scripts/make_figures.R` from the repository root (see "Results map")                                                                                                                            |
 # Truth Tables and Scoring
 
 All tables have two columns, `barcode` and `hiv_umis`. Barcodes have the `-1` suffix removed.
@@ -118,7 +136,9 @@ All tables have two columns, `barcode` and `hiv_umis`. Barcodes have the `-1` su
 
 ### `scripts/hiv_counts.py`
 
-```bash
+The examples show 25M. For 10M and 5M, replace `25M` in the folder and file names (for example `SRR6825024-10M`, `HIV_inf1_10M`, `runs_10M`); the committed tables for all three depths are in `results/scoring/`. Run it in any env that has pandas (see above), for example `conda activate dvsc`.
+
+````bash
 # truth: HIV UMIs per cell from Cell Ranger
 python scripts/hiv_counts.py cellranger \
   --matrix-dir ~/cellranger_work/runs_truth/SRR6825024-25M/outs/filtered_feature_bc_matrix \
@@ -137,60 +157,77 @@ python scripts/hiv_counts.py dvsc \
 python scripts/hiv_counts.py pathogentrack \
   --microbes ~/pathogentrack_work/runs_25M/HIV_inf1_25M_rep1/microbes.tsv \
   --out results/scoring/calls_PathogenTrack_SRR6825024_25M.tsv
+# (repeat for HIV_uninf1_25M_rep1 / SRR6825026)
 
-# scPathoQuant calls
+# scPathoQuant calls (--barcodes = the Cell Ranger cells of the truth run, so cells without HIV counts get 0)
 python scripts/hiv_counts.py scpathoquant \
   --pathogen_al_counts /home/skyemegan/spq_final_output/SRR6825024-25M_pathogen_al_counts_HIV-1_pNL4-3.csv \
+  --barcodes ~/cellranger_work/runs_truth/SRR6825024-25M/outs/filtered_feature_bc_matrix/barcodes.tsv.gz \
   --out results/scoring/calls_scPathoQuant_SRR6825024_25M.tsv
-# (repeat for HIV_uninf1_25M / SRR6825026)
+# (repeat for SRR6825026)
 
 # ViralTrack calls
 python scripts/hiv_counts.py viraltrack \
   --expression_table /home/skyemegan/viraltrack_final_output/SRR6825024-25M-VT-expression_table.tsv \
   --out results/scoring/calls_ViralTrack_SRR6825024_25M.tsv
-# (repeat for HIV_uninf1_25M / SRR6825026)
-```
+# (repeat with SRR6825026-25M_Expression_table.tsv for the uninfected sample, SRR6825026)
+````
+
 ### `scripts/score_calls.py`
 
-```bash
-# score every tool against the truth (add one --tool block per tool)
-python scripts/score_calls.py --tool PathogenTrack --label 25M_rep1 \
+`score_calls.py` scores one tool at one depth per call and **appends** its rows to `--out` (delete the old file first to rebuild it). `--label` is the depth.
+
+````bash
+# one tool at one depth, against the truth of the same depth
+python scripts/score_calls.py --tool PathogenTrack --label 25M \
   --truth-inf   results/scoring/truth_SRR6825024_25M.tsv \
   --truth-uninf results/scoring/truth_SRR6825026_25M.tsv \
   --calls-inf   results/scoring/calls_PathogenTrack_SRR6825024_25M.tsv \
   --calls-uninf results/scoring/calls_PathogenTrack_SRR6825026_25M.tsv \
   --truth-thresholds 1 2 5 --call-min 1 --out results/scoring/scores.tsv
 
-# call-threshold sweep -> scores_callsweep.tsv
-for tool in DVsc PathogenTrack ViralTrack scPathoQuant; do for c in 1 2 3 5; do
-  python scripts/score_calls.py --tool $tool --label 25M --call-min $c \
-    --truth-inf   results/scoring/truth_SRR6825024_25M.tsv \
-    --truth-uninf results/scoring/truth_SRR6825026_25M.tsv \
-    --calls-inf   results/scoring/calls_${tool}_SRR6825024_25M.tsv \
-    --calls-uninf results/scoring/calls_${tool}_SRR6825026_25M.tsv \
-    --out results/scoring/scores_callsweep.tsv
+# all tools and depths -> scores.tsv
+for d in 25M 10M 5M; do for tool in DVsc PathogenTrack ViralTrack scPathoQuant; do
+  python scripts/score_calls.py --tool $tool --label $d --truth-thresholds 1 2 5 --call-min 1 \
+    --truth-inf   results/scoring/truth_SRR6825024_${d}.tsv \
+    --truth-uninf results/scoring/truth_SRR6825026_${d}.tsv \
+    --calls-inf   results/scoring/calls_${tool}_SRR6825024_${d}.tsv \
+    --calls-uninf results/scoring/calls_${tool}_SRR6825026_${d}.tsv \
+    --out results/scoring/scores.tsv
 done; done
-```
+
+# call-threshold sweep -> scores_callsweep.tsv
+for d in 25M 10M 5M; do for tool in DVsc PathogenTrack ViralTrack scPathoQuant; do for c in 1 2 3 5; do
+  python scripts/score_calls.py --tool $tool --label $d --call-min $c \
+    --truth-inf   results/scoring/truth_SRR6825024_${d}.tsv \
+    --truth-uninf results/scoring/truth_SRR6825026_${d}.tsv \
+    --calls-inf   results/scoring/calls_${tool}_SRR6825024_${d}.tsv \
+    --calls-uninf results/scoring/calls_${tool}_SRR6825026_${d}.tsv \
+    --out results/scoring/scores_callsweep.tsv
+done; done; done
+````
+
 ### `scripts/tool_agreement.py`
 
-``` bash
-# how much two tools agree -> agreement_25M.tsv
-python scripts/tool_agreement.py \
-  --truth-inf results/scoring/truth_SRR6825024_25M.tsv --truth-uninf results/scoring/truth_SRR6825026_25M.tsv \
-  --tool DVsc results/scoring/calls_DVsc_SRR6825024_25M.tsv results/scoring/calls_DVsc_SRR6825026_25M.tsv \
-  --tool PathogenTrack results/scoring/calls_PathogenTrack_SRR6825024_25M.tsv results/scoring/calls_PathogenTrack_SRR6825026_25M.tsv \
-  --out results/scoring/agreement_25M.tsv
-```
+````bash
+# how much the four tools agree with each other, one file per depth -> agreement_25M.tsv, agreement_10M.tsv, agreement_5M.tsv
+for d in 25M 10M 5M; do
+  python scripts/tool_agreement.py \
+    --truth-inf results/scoring/truth_SRR6825024_${d}.tsv --truth-uninf results/scoring/truth_SRR6825026_${d}.tsv \
+    --tool DVsc results/scoring/calls_DVsc_SRR6825024_${d}.tsv results/scoring/calls_DVsc_SRR6825026_${d}.tsv \
+    --tool PathogenTrack results/scoring/calls_PathogenTrack_SRR6825024_${d}.tsv results/scoring/calls_PathogenTrack_SRR6825026_${d}.tsv \
+    --tool ViralTrack results/scoring/calls_ViralTrack_SRR6825024_${d}.tsv results/scoring/calls_ViralTrack_SRR6825026_${d}.tsv \
+    --tool scPathoQuant results/scoring/calls_scPathoQuant_SRR6825024_${d}.tsv results/scoring/calls_scPathoQuant_SRR6825026_${d}.tsv \
+    --out results/scoring/agreement_${d}.tsv
+done
+````
 ## How Truth is Defined + Metrics
 
 The infected and uninfected libraries were both run through Cell Ranger with a human + HIV reference. Each cell's HIV UMI count from Cell Ranger is treated as the truth, and each tool's per-cell HIV UMI count is compared against it.
 
 **Sensitivity:** Of the truth-positive cells in the infected sample, what fraction the tool also calls positive.
-**False-Positive Rate (FPR):** Of the truth-negative cells in the uninfected sample, what the tools calls positive.
-**Run Time and Peak Memory:** From `usr/bin/time -v` via `scripts/time_wrapper.sh`
-
-> [!NOTE]
-> Viral-Track runs in two sequential steps (scanning and demux). Its plotted memory is the sum of the two steps' peak memory. This overstates the true peak (the larger of the two), albeit only by by 0.2 to 0.9 GiB (about 1 to 3%).
+**False-Positive Rate (FPR):** Of the truth-negative cells in the uninfected sample, what fraction the tool calls positive.
+**Run Time and Peak Memory:** From` /usr/bin/time -v`via `scripts/time_wrapper.sh` 
 
 - The truth for a cell is the number of HIV UMIs Cell Ranger counted for it: all genes on the `HIV-1_pNL4-3` contig of the combined reference (`hiv_counts.py cellranger`).
 - A cell is truth-positive if it has at least `--truth-thresholds` HIV UMIs. The primary threshold is 1, and 2 and 5 are reported as a check.
@@ -218,47 +255,48 @@ One row per timed step, appended by `scripts/time_wrapper.sh`.
 | `threads`, `rep`           | Threads given to the step and the replicate number                                             |
 | `exit_status`              | 0 = success. Rows with a non-zero status are failed attempts and are excluded from the results |
 | `start_time`               | Start time of the step                                                                         |
-Rows with `stage` = `cellranger_mkref`, `cellranger_count`, `star_index_build`, `kraken2_build` are **setup costs** shared by the whole workflow. They are reported separately from per-sample run times. `pathogentrack_smoke` rows use 1M read pairs and are not results.
+
+The committed file has 53 rows and every row has `exit_status` 0.
+
+Stages that are **setup or preprocessing costs** are reported separately from the per-sample run times and are not part of the time and memory comparison: `cellranger_mkref`, `cellranger_count`, `star_index_build`, `kraken2_build`, and the DVsc UMI-tools steps `umi_whitelist` and `umi_extract`. `pathogentrack_smoke` rows use 1M read pairs and are not results. The compared run stages are `dvsc_snakemake`, `pathogentrack_run`, `scpathoquant_run`, and `viraltrack_scanning` plus `viraltrack_demux` (Viral-Track time is the sum of the two steps, its peak memory the larger of the two).
 
 ### `results/scoring/`
 
-`label` in `scores*.tsv` is the depth.
+`label` in `scores*.tsv` is the depth (25M, 10M or 5M).
 
 | File                         | Description                                                                                                                      |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `truth_<SRR>_<depth>.tsv`        | Cell Ranger HIV UMIs per cell                                                                                                    |
 | `calls_<tool>_<SRR>_<depth>.tsv` | Tool HIV UMIs per cell                                                                                                           |
-| `scores.tsv`                 | One row per tool and truth threshold: TP, FN, sensitivity, FP, TN, FPR, `FP_strict`, `FPR_strict`, with 95% CIs (`*_lo`, `*_hi`) |
-| `scores_callsweep.tsv` | Same columns as `scores.tsv`, with the tool's minimum UMI count for a positive call (`call_min_umis`) set to 1, 2, 3 and 5 |
-| `agreement_<depth>.tsv` | Pairwise tool agreement per sample: cells called by both (`both_pos`), only one tool, or neither; `agreement`, `jaccard`; and `err_a`, `err_b`, `err_both` (errors against the truth, and how many are shared) |
+| `scores.tsv`                 | One row per tool, depth and truth threshold (36 rows): TP, FN, sensitivity, FP, TN, FPR, `FP_strict`, `FPR_strict`, with 95% CIs (`*_lo`, `*_hi`) |
+| `scores_callsweep.tsv` | Same columns as `scores.tsv`, with the tool's minimum UMI count for a positive call (`call_min_umis`) set to 1, 2, 3 and 5 (144 rows) |
+| `agreement_<depth>.tsv` | Pairwise tool agreement per sample (six tool pairs, infected and uninfected): cells called by both (`both_pos`), only one tool, or neither; `agreement`, `jaccard`; and `err_a`, `err_b`, `err_both` (errors against the truth, and how many are shared) |
 
-## Results map
+### `results/figures/`
 
-| Paper section | Figure/table | Script | Input |
-| --- | --- | --- | --- |
-| Accuracy | Sensitivity and FPR table | `scripts/score_calls.py` | `results/scoring/*.tsv`,`scripts/tool_agreement.py`,`results/scoring/scores_callsweep.tsv` |
-| Accuracy | Sensitivity vs FPR across truth thresholds | <!-- TODO: scripts/make_figures.py --> | `results/scoring/scores.tsv` |
-| Run time and memory | Time and peak memory table (setup separated) | <!-- TODO: scripts/make_figures.py --> | `results/timing.tsv` |
-| Scaling | 5M vs 25M run time and memory | <!-- TODO --> | `results/timing.tsv` |
-<!-- TODO: Add rows for accuracy by depth (score_calls.py) and agreement by depth (tool_agreement.py). -->
+The six PNGs written by `scripts/make_figures.R`: the four confusion matrices (paper Figure 1 panels), `time_complexity.png` (Figure 2) and `memory_complexity.png` (Figure 3).
 
+### `results/supplementary/`
+
+Notes and alternative measurements that are **not** read by `make_figures.R` and do not change the committed figures or `results/timing.tsv` (see "Known Limitations of the Committed Results"). See `results/supplementary/README.md`.
 # Reproducibility Notes
 
-- **Random Seeds**: Read slicing is random; `seqtk sample` with seed `100 + chunk index`. The tools themselves were run without random options.
-- **Parameters:** All non-default options are recorded in each tool README (PathogenTrack: `--min_reads 10 --confidence 0.11 --thread 8`; Cell Ranger: `--chemistry SC3Pv2 --localcores 8 --localmem 64 --create-bam true`; DVsc: see its config).
+- **Random seeds:** read slicing is random. `scripts/download.sh` uses `seqtk sample -s <100 + chunk index>` (the same seed for both mates), and `scripts/make_slices.sh` uses `seqtk sample -s 100` (`SEED`).
+- **Parameters:** every non-default option is recorded in the tool READMEs and scripts. 
+- **Threads, machine and replicates:** every tool step used 8 threads (the UMI-tools steps use 1), one run per tool and depth (`rep` 1). All runs were on a shared Linux class server where other users' jobs ran at the same time, so wall times are approximate.
+- **Run order:** see "Reproducing the Results".
+- **Regenerating figures:** from the repository root run `conda activate r-figures` and `Rscript scripts/make_figures.R`. It overwrites the six PNGs in `results/figures/`. 
 
 ## Paths and Manual Steps
 
-Large files (FASTQ slices, references, etc.) exist in a shared directory `SHARED=/home/skyemegan`. Scripts read it from `SHARED` or otherwise hardcode this path.
+Large files (FASTQ slices, references, etc.) are in a shared server folder, `SHARED=/home/skyemegan`. The scripts read it from `SHARED` (or from a more specific variable such as `REF`, `REFDIR`, `HG`, `HOST_REF` or `HIV_SRC`) and fall back to this path, so set these variables to run elsewhere. 
 
-`run_dvsc.sh` reads the shared reference from `REF=/home/skyemegan/ref_dvsc`.
-
- <!-- TODO: Absolute paths for Viral-Track/SPQ? -->
+The Viral-Track files still contain the absolute paths of the original 25M runs. Edit them before running elsewhere.
 
 **The following were done by hand and not using a script:**
-- Downloading Cell Ranger and the 10x human reference
-- Obtaining the human + HIV reference and the EGFP FASTA/GTF <!-- TODO: describe how -->
-
+- Downloading Cell Ranger and the 10x human reference.
+- Obtaining the human + HIV reference and the EGFP FASTA/GTF (see "Data Sources").
+- Assembling the four confusion matrices into paper Figure 1.
 
 # References
 
